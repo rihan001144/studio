@@ -13,7 +13,7 @@ const firebaseConfig = {
   appId: "1:565518657631:web:568768726deb8ba268d3ea",
 };
 
-// Initialize Firebase for client-side
+// Initialize Firebase
 const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth: Auth = getAuth(app);
 const storage: FirebaseStorage = getStorage(app);
