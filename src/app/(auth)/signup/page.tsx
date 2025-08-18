@@ -95,6 +95,9 @@ export default function SignupPage() {
         case 'auth/weak-password':
           errorMessage = 'The password is too weak. Please use a stronger password.';
           break;
+        case 'auth/configuration-not-found':
+           errorMessage = 'Firebase configuration error. Please contact support.';
+           break;
         default:
           errorMessage = error.message;
           break;
