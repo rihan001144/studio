@@ -1,8 +1,8 @@
 'use client';
-import { initializeApp, getApps, getApp } from 'firebase/app';
+import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
+import { getAuth, type Auth } from 'firebase/auth';
+import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
-// This configuration is public and safe to expose on the client-side.
-// Security is enforced by Firebase Security Rules.
 const firebaseConfig = {
   apiKey: "AIzaSyAl38zz4lN17X7k6iIUVqmWevwDZBkmBqQ",
   authDomain: "swap-connect.firebaseapp.com",
@@ -13,6 +13,8 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+const auth: Auth = getAuth(app);
+const storage: FirebaseStorage = getStorage(app);
 
-export { app };
+export { app, auth, storage };
