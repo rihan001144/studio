@@ -78,18 +78,34 @@ export default function SignupPage() {
         photoURL: photoURL,
       });
 
-      // Here you could also save mobile number to your database (e.g., Firestore)
-
       toast({
         title: 'Account Created!',
         description: 'Welcome to Swap Connect.',
       });
       router.push('/');
     } catch (error: any) {
+      let errorMessage = 'Could not create an account. Please try again.';
+      switch (error.code) {
+        case 'auth/email-already-in-use':
+          errorMessage = 'This email address is already in use by another account.';
+          break;
+        case 'auth/invalid-email':
+          errorMessage = 'The email address is not valid.';
+          break;
+        case 'auth/operation-not-allowed':
+          errorMessage = 'Email/password accounts are not enabled.';
+          break;
+        case 'auth/weak-password':
+          errorMessage = 'The password is too weak. Please use a stronger password.';
+          break;
+        default:
+          errorMessage = error.message;
+          break;
+      }
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
-        description: 'Could not create an account. Please try again.',
+        description: errorMessage,
       });
     }
   };
