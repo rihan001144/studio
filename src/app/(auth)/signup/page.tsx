@@ -99,7 +99,7 @@ export default function SignupPage() {
            errorMessage = 'Firebase configuration error. Please contact support.';
            break;
         default:
-          errorMessage = error.message;
+          errorMessage = error.message || 'An unexpected error occurred.';
           break;
       }
       toast({
