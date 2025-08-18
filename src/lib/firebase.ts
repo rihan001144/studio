@@ -4,12 +4,12 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 // This configuration is public and safe to expose on the client-side.
 // Security is enforced by Firebase Security Rules.
 const firebaseConfig = {
-  apiKey: "AIzaSyDPf-Q_fZiV1_X90smfO3ZDB5Atzzf11-I",
-  authDomain: "swap-connect-f9257.firebaseapp.com",
-  projectId: "swap-connect-f9257",
-  storageBucket: "swap-connect-f9257.appspot.com",
-  messagingSenderId: "39207223788",
-  appId: "1:39207223788:web:421453b7235b6a1215b244"
+  apiKey: "AIzaSyAl38zz4lN17X7k6iIUVqmWevwDZBkmBqQ",
+  authDomain: "swap-connect.firebaseapp.com",
+  projectId: "swap-connect",
+  storageBucket: "swap-connect.firebasestorage.app",
+  messagingSenderId: "565518657631",
+  appId: "1:565518657631:web:568768726deb8ba268d3ea",
 };
 
 // Initialize Firebase
