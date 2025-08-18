@@ -7,7 +7,7 @@ const firebaseConfig = {
   apiKey: "AIzaSyAl38zz4lN17X7k6iIUVqmWevwDZBkmBqQ",
   authDomain: "swap-connect.firebaseapp.com",
   projectId: "swap-connect",
-  storageBucket: "swap-connect.firebasestorage.app",
+  storageBucket: "swap-connect.appspot.com",
   messagingSenderId: "565518657631",
   appId: "1:565518657631:web:568768726deb8ba268d3ea",
 };
