@@ -58,10 +58,17 @@ export default function SwapsPage() {
   ]);
 
   const handleAccept = (user: User) => {
+    // Add user to local storage for messages page
+    const acceptedSwaps = JSON.parse(localStorage.getItem('acceptedSwaps') || '[]');
+    const isAlreadyAdded = acceptedSwaps.some((u: User) => u.id === user.id);
+    if (!isAlreadyAdded) {
+      localStorage.setItem('acceptedSwaps', JSON.stringify([...acceptedSwaps, user]));
+    }
+    
     setIncomingRequests(requests => requests.filter(req => req.user.id !== user.id));
     toast({
       title: 'Swap Accepted!',
-      description: `You have accepted the swap with ${user.name}.`,
+      description: `You can now message ${user.name}.`,
     });
   };
 
