@@ -6,12 +6,12 @@ import { Input } from '@/components/ui/input';
 import { users } from '@/lib/mock-data';
 import { ArrowLeft, Send } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 
 export default function ChatPage() {
-  const pathname = usePathname();
-  const id = pathname.split('/').pop();
+  const params = useParams();
+  const id = params.id;
   const user = users.find(u => u.id === id);
   const currentUser = users[0];
 
