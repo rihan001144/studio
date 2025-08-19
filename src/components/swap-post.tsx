@@ -79,9 +79,8 @@ export function SwapPostCard({ post }: SwapPostProps) {
             <Repeat className="mr-2 h-4 w-4" />
             Request Swap
           </Button>
-           <Button variant="ghost" size="sm" onClick={handleMessageClick}>
-            <Send className="mr-2 h-4 w-4" />
-            Message
+           <Button variant="ghost" size="icon" onClick={handleMessageClick}>
+            <Send className="h-4 w-4" />
           </Button>
         </div>
       </CardFooter>
