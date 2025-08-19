@@ -1,6 +1,6 @@
 'use client';
 
-import type { SwapPost } from '@/lib/types';
+import type { Comment, SwapPost } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Input } from './ui/input';
+import { users } from '@/lib/mock-data';
 
 interface SwapPostProps {
   post: SwapPost;
@@ -20,6 +22,8 @@ export function SwapPostCard({ post }: SwapPostProps) {
   const { toast } = useToast();
   const router = useRouter();
   const [showComments, setShowComments] = useState(false);
+  const [comments, setComments] = useState<Comment[]>(post.comments);
+  const [newComment, setNewComment] = useState('');
 
   const handleCommentsClick = () => {
     setShowComments(!showComments);
@@ -37,8 +41,27 @@ export function SwapPostCard({ post }: SwapPostProps) {
       title: 'Message Sent!',
       description: `Your message to @${post.user.username} is on its way.`,
     });
-    // Future: router.push(`/messages/${post.user.username}`);
   };
+  
+  const handleCommentSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newComment.trim() === '') return;
+
+    const currentUser = users[0];
+    const commentToAdd: Comment = {
+      id: `c${Date.now()}`,
+      user: currentUser,
+      content: newComment,
+      createdAt: 'Just now',
+    };
+
+    setComments([...comments, commentToAdd]);
+    setNewComment('');
+    toast({
+      title: 'Comment posted!',
+    });
+  };
+
 
   return (
     <Card className="w-full">
@@ -67,23 +90,38 @@ export function SwapPostCard({ post }: SwapPostProps) {
         </div>
       </CardContent>
       
-      {showComments && post.comments.length > 0 && (
+      {showComments && (
         <>
           <Separator />
           <div className="p-4 space-y-4">
             <h4 className="font-semibold">Comments</h4>
-            {post.comments.map(comment => (
-              <div key={comment.id} className="flex items-start gap-3">
-                <UserAvatar user={comment.user} className="h-8 w-8" />
-                <div className="flex-1">
-                  <p>
-                    <span className="font-semibold">{comment.user.name}</span>
-                    <span className="text-xs text-muted-foreground ml-2">{comment.createdAt}</span>
-                  </p>
-                  <p className="text-sm text-muted-foreground">{comment.content}</p>
+            {comments.length > 0 ? (
+              comments.map(comment => (
+                <div key={comment.id} className="flex items-start gap-3">
+                  <UserAvatar user={comment.user} className="h-8 w-8" />
+                  <div className="flex-1">
+                    <p>
+                      <Link href={`/${comment.user.username}`} className="font-semibold hover:underline">{comment.user.name}</Link>
+                      <span className="text-xs text-muted-foreground ml-2">{comment.createdAt}</span>
+                    </p>
+                    <p className="text-sm text-muted-foreground">{comment.content}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">No comments yet. Be the first to comment!</p>
+            )}
+             <form onSubmit={handleCommentSubmit} className="flex items-center gap-2 pt-4">
+                <UserAvatar user={users[0]} className="h-8 w-8" />
+                <Input 
+                  placeholder="Add a comment..." 
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                />
+                <Button type="submit" size="icon" disabled={!newComment.trim()}>
+                  <Send className="h-4 w-4" />
+                </Button>
+            </form>
           </div>
         </>
       )}
@@ -93,7 +131,7 @@ export function SwapPostCard({ post }: SwapPostProps) {
         <div className="flex justify-around items-center w-full">
           <Button variant="ghost" size="sm" onClick={handleCommentsClick}>
             <MessageCircle className="mr-2 h-4 w-4" />
-            {post.comments.length}
+            {comments.length}
           </Button>
           <Button variant="ghost" size="sm" className="text-accent hover:text-accent" onClick={handleRequestSwapClick}>
             <Repeat className="mr-2 h-4 w-4" />
