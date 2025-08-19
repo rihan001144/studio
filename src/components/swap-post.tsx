@@ -70,16 +70,16 @@ export function SwapPostCard({ post }: SwapPostProps) {
       </CardContent>
       <Separator />
       <CardFooter className="py-2">
-        <div className="flex justify-around w-full">
-          <Button variant="ghost" className="flex-1" onClick={handleCommentsClick}>
+        <div className="flex justify-between items-center w-full">
+          <Button variant="ghost" size="sm" onClick={handleCommentsClick}>
             <MessageCircle className="mr-2 h-4 w-4" />
-            {post.comments.length} Comments
+            {post.comments.length}
           </Button>
-          <Button variant="ghost" className="flex-1 text-accent hover:text-accent" onClick={handleRequestSwapClick}>
+          <Button variant="ghost" size="sm" className="text-accent hover:text-accent" onClick={handleRequestSwapClick}>
             <Repeat className="mr-2 h-4 w-4" />
             Request Swap
           </Button>
-           <Button variant="ghost" className="flex-1" onClick={handleMessageClick}>
+           <Button variant="ghost" size="sm" onClick={handleMessageClick}>
             <Send className="mr-2 h-4 w-4" />
             Message
           </Button>
