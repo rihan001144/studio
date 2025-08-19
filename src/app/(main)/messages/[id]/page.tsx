@@ -83,10 +83,10 @@ export default function ChatPage() {
         {messages.map((msg) => (
            <div 
              key={msg.id} 
-             className={`flex items-end gap-2 ${msg.user.id === currentUser.id ? 'justify-end' : ''}`}
+             className={`flex items-end gap-2 ${msg.user.id === currentUser.id ? 'justify-end' : 'justify-start'}`}
            >
             {msg.user.id !== currentUser.id && <UserAvatar user={msg.user} className="h-8 w-8" />}
-            <div className={`${msg.user.id === currentUser.id ? 'bg-primary text-primary-foreground' : 'bg-secondary'} rounded-lg p-3 max-w-xs`}>
+            <div className={`rounded-lg p-3 max-w-xs ${msg.user.id === currentUser.id ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}>
               <p className="text-sm">{msg.text}</p>
             </div>
              {msg.user.id === currentUser.id && <UserAvatar user={currentUser} className="h-8 w-8" />}
