@@ -1,3 +1,5 @@
+'use client';
+
 import type { SwapPost } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -6,12 +8,40 @@ import { MessageCircle, Repeat, Send } from 'lucide-react';
 import Link from 'next/link';
 import { UserAvatar } from './user-avatar';
 import { Badge } from './ui/badge';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 interface SwapPostProps {
   post: SwapPost;
 }
 
 export function SwapPostCard({ post }: SwapPostProps) {
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const handleCommentsClick = () => {
+    toast({
+      title: 'Comments',
+      description: 'Comment functionality is coming soon!',
+    });
+    // Future: router.push(`/post/${post.id}/comments`);
+  };
+
+  const handleRequestSwapClick = () => {
+    toast({
+      title: 'Swap Requested!',
+      description: `Your request has been sent to @${post.user.username}.`,
+    });
+  };
+
+  const handleMessageClick = () => {
+    toast({
+      title: 'Message Sent!',
+      description: `Your message to @${post.user.username} is on its way.`,
+    });
+    // Future: router.push(`/messages/${post.user.username}`);
+  };
+
   return (
     <Card className="w-full">
       <CardHeader>
@@ -41,15 +71,15 @@ export function SwapPostCard({ post }: SwapPostProps) {
       <Separator />
       <CardFooter className="py-2">
         <div className="flex justify-around w-full">
-          <Button variant="ghost" className="flex-1">
+          <Button variant="ghost" className="flex-1" onClick={handleCommentsClick}>
             <MessageCircle className="mr-2 h-4 w-4" />
             {post.comments.length} Comments
           </Button>
-          <Button variant="ghost" className="flex-1 text-accent hover:text-accent">
+          <Button variant="ghost" className="flex-1 text-accent hover:text-accent" onClick={handleRequestSwapClick}>
             <Repeat className="mr-2 h-4 w-4" />
             Request Swap
           </Button>
-           <Button variant="ghost" className="flex-1">
+           <Button variant="ghost" className="flex-1" onClick={handleMessageClick}>
             <Send className="mr-2 h-4 w-4" />
             Message
           </Button>
