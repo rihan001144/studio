@@ -17,6 +17,7 @@ import {
   Award,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { RequestSwapDialog } from '@/components/request-swap-dialog';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -56,9 +57,11 @@ export default function UserProfilePage({ params }: { params: { username: string
             <Button size="lg" className="flex-1">
               <MessageSquare className="mr-2 h-5 w-5" /> Message
             </Button>
-            <Button size="lg" variant="outline" className="flex-1">
-              <Repeat className="mr-2 h-5 w-5" /> Request Swap
-            </Button>
+            <RequestSwapDialog user={user}>
+              <Button size="lg" variant="outline" className="flex-1">
+                <Repeat className="mr-2 h-5 w-5" /> Request Swap
+              </Button>
+            </RequestSwapDialog>
           </div>
           
           <div className="mt-6 flex flex-wrap gap-2 justify-center">

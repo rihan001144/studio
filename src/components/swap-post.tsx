@@ -4,15 +4,15 @@ import type { Comment, SwapPost } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, Repeat, Send } from 'lucide-react';
+import { MessageCircle, Repeat, Send, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { UserAvatar } from './user-avatar';
 import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Input } from './ui/input';
 import { users } from '@/lib/mock-data';
+import { RequestSwapDialog } from './request-swap-dialog';
 
 interface SwapPostProps {
   post: SwapPost;
@@ -20,34 +20,21 @@ interface SwapPostProps {
 
 export function SwapPostCard({ post }: SwapPostProps) {
   const { toast } = useToast();
-  const router = useRouter();
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>(post.comments);
   const [newComment, setNewComment] = useState('');
 
+  // Let's assume the current user is users[0] ('alexdesign')
+  const currentUser = users[0];
+
   const handleCommentsClick = () => {
     setShowComments(!showComments);
-  };
-
-  const handleRequestSwapClick = () => {
-    toast({
-      title: 'Swap Requested!',
-      description: `Your request has been sent to @${post.user.username}.`,
-    });
-  };
-
-  const handleMessageClick = () => {
-    toast({
-      title: 'Message Sent!',
-      description: `Your message to @${post.user.username} is on its way.`,
-    });
   };
   
   const handleCommentSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (newComment.trim() === '') return;
 
-    const currentUser = users[0];
     const commentToAdd: Comment = {
       id: `c${Date.now()}`,
       user: currentUser,
@@ -62,6 +49,12 @@ export function SwapPostCard({ post }: SwapPostProps) {
     });
   };
 
+  const handleDeleteComment = (commentId: string) => {
+    setComments(comments.filter(comment => comment.id !== commentId));
+    toast({
+      title: 'Comment deleted',
+    });
+  };
 
   return (
     <Card className="w-full">
@@ -97,13 +90,25 @@ export function SwapPostCard({ post }: SwapPostProps) {
             <h4 className="font-semibold">Comments</h4>
             {comments.length > 0 ? (
               comments.map(comment => (
-                <div key={comment.id} className="flex items-start gap-3">
+                <div key={comment.id} className="flex items-start gap-3 group">
                   <UserAvatar user={comment.user} className="h-8 w-8" />
                   <div className="flex-1">
-                    <p>
-                      <Link href={`/${comment.user.username}`} className="font-semibold hover:underline">{comment.user.name}</Link>
-                      <span className="text-xs text-muted-foreground ml-2">{comment.createdAt}</span>
-                    </p>
+                    <div className="flex items-center justify-between">
+                       <p>
+                        <Link href={`/${comment.user.username}`} className="font-semibold hover:underline">{comment.user.name}</Link>
+                        <span className="text-xs text-muted-foreground ml-2">{comment.createdAt}</span>
+                      </p>
+                      {comment.user.id === currentUser.id && (
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 opacity-0 group-hover:opacity-100"
+                          onClick={() => handleDeleteComment(comment.id)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
+                    </div>
                     <p className="text-sm text-muted-foreground">{comment.content}</p>
                   </div>
                 </div>
@@ -133,13 +138,12 @@ export function SwapPostCard({ post }: SwapPostProps) {
             <MessageCircle className="mr-2 h-4 w-4" />
             {comments.length}
           </Button>
-          <Button variant="ghost" size="sm" className="text-accent hover:text-accent" onClick={handleRequestSwapClick}>
-            <Repeat className="mr-2 h-4 w-4" />
-            Request Swap
-          </Button>
-           <Button variant="ghost" size="icon" onClick={handleMessageClick}>
-            <Send className="h-4 w-4" />
-          </Button>
+          <RequestSwapDialog user={post.user}>
+            <Button variant="ghost" size="sm" className="text-accent hover:text-accent">
+              <Repeat className="mr-2 h-4 w-4" />
+              Request Swap
+            </Button>
+          </RequestSwapDialog>
         </div>
       </CardFooter>
     </Card>
