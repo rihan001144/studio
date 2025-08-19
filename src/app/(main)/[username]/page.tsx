@@ -9,7 +9,7 @@ import {
   MessageSquare,
   Repeat,
   Star,
-  CheckBadge,
+  BadgeCheck,
   MapPin,
   Calendar,
   Clock,
@@ -64,7 +64,7 @@ export default function UserProfilePage({ params }: { params: { username: string
           <div className="mt-6 flex flex-wrap gap-2 justify-center">
             {user.isVerified && (
               <Badge variant="secondary" className="bg-blue-100 text-primary border-primary/20">
-                <CheckBadge className="h-4 w-4 mr-1" /> Verified by Swap Connect
+                <BadgeCheck className="h-4 w-4 mr-1" /> Verified by Swap Connect
               </Badge>
             )}
              {user.isPro && (
