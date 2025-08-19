@@ -61,7 +61,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-2xl p-0 md:p-4 h-screen flex flex-col">
+    <div className="container mx-auto max-w-2xl p-0 h-screen flex flex-col">
       <header className="flex items-center gap-4 p-3 border-b sticky top-0 bg-background/80 backdrop-blur-sm z-10">
         <Link href="/messages" className="lg:hidden">
           <Button variant="ghost" size="icon">
@@ -94,7 +94,7 @@ export default function ChatPage() {
         ))}
       </div>
 
-      <footer className="p-4 border-t sticky bottom-0 bg-background/80 backdrop-blur-sm">
+      <footer className="p-4 border-t bg-background/80 backdrop-blur-sm">
         <form onSubmit={handleSendMessage} className="flex items-center gap-2">
             <Input 
               placeholder="Type a message..." 
