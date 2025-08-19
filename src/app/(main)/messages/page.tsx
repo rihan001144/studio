@@ -10,9 +10,12 @@ export default function MessagesPage() {
   const [conversations, setConversations] = useState<User[]>([]);
 
   useEffect(() => {
-    const baseConversations = initialUsers.slice(1);
+    // This code runs only on the client-side
     const acceptedSwaps: User[] = JSON.parse(localStorage.getItem('acceptedSwaps') || '[]');
+    // We get the base users to chat with, excluding the current user (u1)
+    const baseConversations = initialUsers.filter(u => u.id !== 'u1');
     
+    // Combine the lists and remove duplicates
     const combined = [...acceptedSwaps, ...baseConversations];
     const uniqueConversations = combined.filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i);
 
@@ -28,7 +31,7 @@ export default function MessagesPage() {
       <div className="flex-1 overflow-y-auto">
         {conversations.length > 0 ? (
           conversations.map(user => (
-            <Link href="#" key={user.id} className="flex items-center gap-4 p-4 border-b hover:bg-secondary">
+            <Link href={`/messages/${user.id}`} key={user.id} className="flex items-center gap-4 p-4 border-b hover:bg-secondary">
               <UserAvatar user={user} />
               <div className="flex-1">
                 <p className="font-semibold">{user.name}</p>
