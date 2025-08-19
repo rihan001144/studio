@@ -10,6 +10,7 @@ import { UserAvatar } from './user-avatar';
 import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 interface SwapPostProps {
   post: SwapPost;
@@ -18,13 +19,10 @@ interface SwapPostProps {
 export function SwapPostCard({ post }: SwapPostProps) {
   const { toast } = useToast();
   const router = useRouter();
+  const [showComments, setShowComments] = useState(false);
 
   const handleCommentsClick = () => {
-    toast({
-      title: 'Comments',
-      description: 'Comment functionality is coming soon!',
-    });
-    // Future: router.push(`/post/${post.id}/comments`);
+    setShowComments(!showComments);
   };
 
   const handleRequestSwapClick = () => {
@@ -68,6 +66,28 @@ export function SwapPostCard({ post }: SwapPostProps) {
           {post.tags.map(tag => <Badge key={tag} variant="secondary">#{tag}</Badge>)}
         </div>
       </CardContent>
+      
+      {showComments && post.comments.length > 0 && (
+        <>
+          <Separator />
+          <div className="p-4 space-y-4">
+            <h4 className="font-semibold">Comments</h4>
+            {post.comments.map(comment => (
+              <div key={comment.id} className="flex items-start gap-3">
+                <UserAvatar user={comment.user} className="h-8 w-8" />
+                <div className="flex-1">
+                  <p>
+                    <span className="font-semibold">{comment.user.name}</span>
+                    <span className="text-xs text-muted-foreground ml-2">{comment.createdAt}</span>
+                  </p>
+                  <p className="text-sm text-muted-foreground">{comment.content}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
       <Separator />
       <CardFooter className="py-2">
         <div className="flex justify-around items-center w-full">
