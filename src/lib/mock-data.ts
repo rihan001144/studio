@@ -1,10 +1,67 @@
+import { Codepen, Layout, Megaphone, Mic, Paintbrush, Pencil } from 'lucide-react';
 import type { User, Story, SwapPost, Comment } from './types';
 
 export const users: User[] = [
-  { id: 'u1', username: 'alexdesign', name: 'Alex Doe', avatarUrl: 'https://placehold.co/100x100.png' },
+  { 
+    id: 'u1', 
+    username: 'alexdesign', 
+    name: 'Alex Doe', 
+    avatarUrl: 'https://placehold.co/100x100.png',
+    rating: 4.9,
+    reviewCount: 125,
+    isVerified: true,
+    isPro: true,
+    skills: [
+      { name: 'Logo Design', icon: Paintbrush },
+      { name: 'UI/UX', icon: Layout },
+      { name: 'Branding', icon: Megaphone }
+    ],
+    location: 'New York, USA',
+    memberSince: 'June 2023',
+    avgResponseTime: '2 hours',
+    lastDelivery: '1 day ago',
+    about: 'Passionate designer and photographer helping startups build beautiful and functional products. I specialize in creating modern and minimalist designs.'
+  },
   { id: 'u2', username: 'sarahdev', name: 'Sarah Lee', avatarUrl: 'https://placehold.co/100x100.png' },
-  { id: 'u3', username: 'mikephoto', name: 'Mike Ross', avatarUrl: 'https://placehold.co/100x100.png' },
-  { id: 'u4', username: 'jenwriter', name: 'Jen Carter', avatarUrl: 'https://placehold.co/100x100.png' },
+  { 
+    id: 'u3', 
+    username: 'mikephoto', 
+    name: 'Mike Ross', 
+    avatarUrl: 'https://placehold.co/100x100.png',
+    rating: 5.0,
+    reviewCount: 88,
+    isVerified: true,
+    isPro: false,
+    skills: [
+        { name: 'Photography', icon: Paintbrush },
+        { name: 'Photo Editing', icon: Layout }
+    ],
+    location: 'London, UK',
+    memberSince: 'Jan 2024',
+    avgResponseTime: '5 hours',
+    lastDelivery: '3 days ago',
+    about: 'Capturing moments that last a lifetime. Experienced in portrait, event, and product photography.'
+  },
+  { 
+    id: 'u4', 
+    username: 'jenwriter', 
+    name: 'Jen Carter', 
+    avatarUrl: 'https://placehold.co/100x100.png',
+    rating: 4.8,
+    reviewCount: 210,
+    isVerified: true,
+    isPro: true,
+    skills: [
+        { name: 'Copywriting', icon: Pencil },
+        { name: 'Content Strategy', icon: Megaphone },
+        { name: 'SEO', icon: Codepen }
+    ],
+    location: 'Sydney, AUS',
+    memberSince: 'Feb 2023',
+    avgResponseTime: '1 hour',
+    lastDelivery: '8 hours ago',
+    about: 'I help businesses grow with compelling stories and effective content strategies. Let\'s create content that converts.'
+  },
   { id: 'u5', username: 'brianmusic', name: 'Brian Kim', avatarUrl: 'https://placehold.co/100x100.png' },
 ];
 

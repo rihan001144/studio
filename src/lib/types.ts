@@ -3,6 +3,16 @@ export interface User {
   username: string;
   name: string;
   avatarUrl: string;
+  rating?: number;
+  reviewCount?: number;
+  isVerified?: boolean;
+  isPro?: boolean;
+  skills?: { name: string; icon?: React.ElementType }[];
+  location?: string;
+  memberSince?: string;
+  avgResponseTime?: string;
+  lastDelivery?: string;
+  about?: string;
 }
 
 export interface Story {

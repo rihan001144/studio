@@ -4,46 +4,123 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { SwapPostCard } from '@/components/swap-post';
 import { posts, users } from '@/lib/mock-data';
-import { MessageSquare, UserPlus } from 'lucide-react';
+import {
+  MessageSquare,
+  Repeat,
+  Star,
+  CheckBadge,
+  MapPin,
+  Calendar,
+  Clock,
+  PackageCheck,
+  Award,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+
+const InfoBlock = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: string }) => (
+  <div className="flex items-center text-sm">
+    <Icon className="h-4 w-4 mr-2 text-muted-foreground" />
+    <span className="font-semibold">{label}:</span>
+    <span className="ml-2 text-muted-foreground">{value}</span>
+  </div>
+);
 
 export default function UserProfilePage({ params }: { params: { username: string } }) {
   const user = users.find(u => u.username === params.username) || users[0];
   const userPosts = posts.filter(p => p.user.id === user.id);
 
   return (
-    <div className="container mx-auto max-w-2xl">
-      <Card className="rounded-none border-x-0 border-t-0">
-        <div className="h-40 bg-secondary" data-ai-hint="header background"></div>
-        <CardContent className="p-4">
-          <div className="flex justify-between items-start -mt-16">
-            <UserAvatar user={user} className="h-28 w-28 border-4 border-background" />
-            <div className="flex gap-2">
-              <Button variant="secondary">
-                <MessageSquare className="h-4 w-4" />
-              </Button>
-              <Button>
-                <UserPlus className="mr-2 h-4 w-4" /> Follow
-              </Button>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h1 className="text-2xl font-bold font-headline">{user.name}</h1>
+    <div className="container mx-auto max-w-2xl p-4">
+      <Card className="overflow-hidden">
+        <CardContent className="p-6">
+          <div className="flex flex-col items-center text-center">
+            <UserAvatar user={user} className="h-28 w-28 border-4 border-background shadow-md" />
+            <h1 className="text-3xl font-bold font-headline mt-4">{user.name}</h1>
             <p className="text-muted-foreground">@{user.username}</p>
+            
+            {user.rating && (
+              <div className="flex items-center gap-1 mt-2">
+                <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
+                <span className="font-bold">{user.rating.toFixed(1)}</span>
+                <span className="text-muted-foreground">({user.reviewCount} reviews)</span>
+              </div>
+            )}
           </div>
-          <div className="mt-4">
-            <p className="text-sm">
-              Passionate designer and photographer helping startups build beautiful and functional products.
-            </p>
+
+          <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
+            <Button size="lg" className="flex-1">
+              <MessageSquare className="mr-2 h-5 w-5" /> Message
+            </Button>
+            <Button size="lg" variant="outline" className="flex-1">
+              <Repeat className="mr-2 h-5 w-5" /> Request Swap
+            </Button>
           </div>
+          
+          <div className="mt-6 flex flex-wrap gap-2 justify-center">
+            {user.isVerified && (
+              <Badge variant="secondary" className="bg-blue-100 text-primary border-primary/20">
+                <CheckBadge className="h-4 w-4 mr-1" /> Verified by Swap Connect
+              </Badge>
+            )}
+             {user.isPro && (
+              <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200">
+                <Award className="h-4 w-4 mr-1" /> PRO
+              </Badge>
+            )}
+          </div>
+          
+          {user.skills && user.skills.length > 0 && (
+             <>
+              <Separator className="my-6" />
+              <div>
+                <h2 className="text-lg font-semibold font-headline mb-3 text-center">Skills</h2>
+                <div className="flex flex-wrap gap-3 justify-center">
+                  {user.skills.map((skill, index) => (
+                    <div key={index} className="flex flex-col items-center gap-2 p-3 rounded-lg border w-24">
+                      {skill.icon && <skill.icon className="h-6 w-6 text-primary" />}
+                      <span className="text-xs text-center">{skill.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          <Separator className="my-6" />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {user.location && <InfoBlock icon={MapPin} label="Location" value={user.location} />}
+            {user.memberSince && <InfoBlock icon={Calendar} label="Member Since" value={user.memberSince} />}
+            {user.avgResponseTime && <InfoBlock icon={Clock} label="Avg. Response" value={user.avgResponseTime} />}
+            {user.lastDelivery && <InfoBlock icon={PackageCheck} label="Last Swap" value={user.lastDelivery} />}
+          </div>
+          
+           {user.about && (
+            <>
+              <Separator className="my-6" />
+              <div>
+                <h2 className="text-lg font-semibold font-headline mb-2">About Me</h2>
+                <p className="text-sm text-muted-foreground">
+                    {user.about}
+                </p>
+              </div>
+            </>
+           )}
         </CardContent>
       </Card>
-      <Separator />
-      <div className="flex flex-col gap-4 p-4">
-         <h2 className="text-xl font-bold font-headline">Swaps by {user.name}</h2>
+
+      <div className="mt-6">
+         <h2 className="text-xl font-bold font-headline mb-4">Swaps by {user.name}</h2>
         {userPosts.length > 0 ? (
-            userPosts.map((post) => <SwapPostCard key={post.id} post={post} />)
+            <div className="flex flex-col gap-4">
+              {userPosts.map((post) => <SwapPostCard key={post.id} post={post} />)}
+            </div>
         ) : (
-            <p className="text-muted-foreground text-center py-8">@{user.username} hasn't posted any swaps yet.</p>
+          <Card>
+            <CardContent className="p-8">
+              <p className="text-muted-foreground text-center">@{user.username} hasn't posted any swaps yet.</p>
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>
