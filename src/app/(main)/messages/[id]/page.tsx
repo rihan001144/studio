@@ -8,12 +8,42 @@ import { ArrowLeft, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
+import { useState } from 'react';
+import type { User } from '@/lib/types';
+
+interface Message {
+  id: string;
+  text: string;
+  user: User;
+}
 
 export default function ChatPage() {
   const params = useParams();
   const id = params.id;
   const user = users.find(u => u.id === id);
   const currentUser = users[0];
+
+  const initialMessages: Message[] = user?.id === 'u2' ? [
+    { id: 'm1', text: "Sounds great, let's discuss it further.", user: user },
+    { id: 'm2', text: "Awesome! I'll send over the details for the web dev project.", user: currentUser },
+  ] : [];
+
+  const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [newMessage, setNewMessage] = useState('');
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newMessage.trim() === '') return;
+
+    const message: Message = {
+      id: `m${Date.now()}`,
+      text: newMessage,
+      user: currentUser,
+    };
+
+    setMessages([...messages, message]);
+    setNewMessage('');
+  };
 
   if (!user) {
     return (
@@ -50,27 +80,29 @@ export default function ChatPage() {
           This is the beginning of your conversation with {user.name}.
         </div>
         
-        {user.id === 'u2' && (
-           <div className="flex items-end gap-2">
-            <UserAvatar user={user} className="h-8 w-8" />
-            <div className="bg-secondary rounded-lg p-3 max-w-xs">
-              <p className="text-sm">Sounds great, let's discuss it further.</p>
+        {messages.map((msg) => (
+           <div 
+             key={msg.id} 
+             className={`flex items-end gap-2 ${msg.user.id === currentUser.id ? 'justify-end' : ''}`}
+           >
+            {msg.user.id !== currentUser.id && <UserAvatar user={msg.user} className="h-8 w-8" />}
+            <div className={`${msg.user.id === currentUser.id ? 'bg-primary text-primary-foreground' : 'bg-secondary'} rounded-lg p-3 max-w-xs`}>
+              <p className="text-sm">{msg.text}</p>
             </div>
+             {msg.user.id === currentUser.id && <UserAvatar user={currentUser} className="h-8 w-8" />}
            </div>
-        )}
-
-         <div className="flex items-end gap-2 justify-end">
-            <div className="bg-primary text-primary-foreground rounded-lg p-3 max-w-xs">
-              <p className="text-sm">Awesome! I'll send over the details for the web dev project.</p>
-            </div>
-            <UserAvatar user={currentUser} className="h-8 w-8" />
-           </div>
+        ))}
       </div>
 
       <footer className="p-4 border-t sticky bottom-0 bg-background/80 backdrop-blur-sm">
-        <form className="flex items-center gap-2">
-            <Input placeholder="Type a message..." className="flex-1" />
-            <Button type="submit" size="icon">
+        <form onSubmit={handleSendMessage} className="flex items-center gap-2">
+            <Input 
+              placeholder="Type a message..." 
+              className="flex-1" 
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+            />
+            <Button type="submit" size="icon" disabled={!newMessage.trim()}>
                 <Send className="h-4 w-4" />
             </Button>
         </form>
