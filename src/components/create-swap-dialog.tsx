@@ -18,8 +18,11 @@ import { useToast } from "@/hooks/use-toast"
 
 export function CreateSwapDialog({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
+  const [isOpen, setIsOpen] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
+  const [needs, setNeeds] = useState('');
+  const [offers, setOffers] = useState('');
 
   const handleTagInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && tagInput.trim() !== '') {
@@ -42,11 +45,17 @@ export function CreateSwapDialog({ children }: { children: React.ReactNode }) {
       title: "Swap Posted!",
       description: "Your new swap is now live for others to see.",
     });
-    // Close dialog logic would go here if not handled by Dialog component
+
+    // Reset form and close dialog
+    setNeeds('');
+    setOffers('');
+    setTags([]);
+    setTagInput('');
+    setIsOpen(false);
   }
 
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         {children}
       </DialogTrigger>
@@ -63,13 +72,25 @@ export function CreateSwapDialog({ children }: { children: React.ReactNode }) {
               <Label htmlFor="needs" className="text-right">
                 You Need
               </Label>
-              <Textarea id="needs" placeholder="e.g., A new logo for my startup" className="col-span-3" />
+              <Textarea 
+                id="needs" 
+                placeholder="e.g., A new logo for my startup" 
+                className="col-span-3" 
+                value={needs}
+                onChange={(e) => setNeeds(e.target.value)}
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="offers" className="text-right">
                 You Offer
               </Label>
-              <Textarea id="offers" placeholder="e.g., Professional photography session" className="col-span-3" />
+              <Textarea 
+                id="offers" 
+                placeholder="e.g., Professional photography session" 
+                className="col-span-3"
+                value={offers}
+                onChange={(e) => setOffers(e.target.value)}
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="tags" className="text-right">
