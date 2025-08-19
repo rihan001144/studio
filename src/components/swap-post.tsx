@@ -70,7 +70,7 @@ export function SwapPostCard({ post }: SwapPostProps) {
       </CardContent>
       <Separator />
       <CardFooter className="py-2">
-        <div className="flex justify-between items-center w-full">
+        <div className="flex justify-around items-center w-full">
           <Button variant="ghost" size="sm" onClick={handleCommentsClick}>
             <MessageCircle className="mr-2 h-4 w-4" />
             {post.comments.length}
