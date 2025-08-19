@@ -42,7 +42,7 @@ export default function UserProfilePage({ params }: { params: { username: string
               <div className="flex items-center gap-1 mt-2">
                 <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
                 <span className="font-bold">{user.rating.toFixed(1)}</span>
-                <span className="text-muted-foreground">({user.reviewCount} reviews)</span>
+                {user.reviewCount && <span className="text-muted-foreground">({user.reviewCount} reviews)</span>}
               </div>
             )}
           </div>
