@@ -26,6 +26,7 @@ export const users: User[] = [
     name: 'Sarah Lee', 
     avatarUrl: 'https://placehold.co/100x100.png',
     swapCount: 2100,
+    about: 'Full-stack developer with a love for creating efficient and scalable web applications.'
   },
   { 
     id: 'u3', 
@@ -70,6 +71,7 @@ export const users: User[] = [
     name: 'Brian Kim', 
     avatarUrl: 'https://placehold.co/100x100.png',
     swapCount: 25,
+    about: 'Music producer and composer creating unique sounds for games and films.'
   },
 ];
 

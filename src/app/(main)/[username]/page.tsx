@@ -9,7 +9,6 @@ import {
   MessageSquare,
   Repeat,
   Star,
-  BadgeCheck,
   MapPin,
   Calendar,
   Clock,
@@ -23,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { RequestSwapDialog } from '@/components/request-swap-dialog';
 import { cn } from '@/lib/utils';
 import type { User } from '@/lib/types';
+import Link from 'next/link';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -64,6 +64,7 @@ const AchievementBadge = ({ user }: { user: User }) => {
 
 export default function UserProfilePage({ params }: { params: { username: string } }) {
   const user = users.find(u => u.username === params.username);
+  const currentUser = users[0]; // Assuming current user is the first one for comparison
 
   if (!user) {
     return (
@@ -77,6 +78,7 @@ export default function UserProfilePage({ params }: { params: { username: string
     )
   }
 
+  const isOwnProfile = user.id === currentUser.id;
   const userPosts = posts.filter(p => p.user.id === user.id);
 
   return (
@@ -98,14 +100,22 @@ export default function UserProfilePage({ params }: { params: { username: string
           </div>
 
           <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
-            <Button size="lg" className="flex-1">
-              <MessageSquare className="mr-2 h-5 w-5" /> Message
-            </Button>
-            <RequestSwapDialog user={user}>
-              <Button size="lg" variant="outline" className="flex-1">
-                <Repeat className="mr-2 h-5 w-5" /> Request Swap
+             {isOwnProfile ? (
+              <Button size="lg" className="flex-1" asChild>
+                <Link href="/profile">Edit Your Profile</Link>
               </Button>
-            </RequestSwapDialog>
+            ) : (
+              <>
+                <Button size="lg" className="flex-1">
+                  <MessageSquare className="mr-2 h-5 w-5" /> Message
+                </Button>
+                <RequestSwapDialog user={user}>
+                  <Button size="lg" variant="outline" className="flex-1">
+                    <Repeat className="mr-2 h-5 w-5" /> Request Swap
+                  </Button>
+                </RequestSwapDialog>
+              </>
+            )}
           </div>
           
           <div className="mt-6 flex flex-wrap gap-2 justify-center">

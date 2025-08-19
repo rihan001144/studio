@@ -5,14 +5,13 @@ import { usePathname } from 'next/navigation';
 import { Home, Compass, Repeat, MessageSquare, User, PlusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CreateSwapDialog } from './create-swap-dialog';
-import { users } from '@/lib/mock-data';
 
 const navItems = [
   { href: '/', icon: Home },
   { href: '/explore', icon: Compass },
   { href: '/swaps', icon: Repeat },
   { href: '/messages', icon: MessageSquare },
-  { href: `/${users[0].username}`, icon: User },
+  { href: `/profile`, icon: User },
 ];
 
 export function MobileBottomNav() {

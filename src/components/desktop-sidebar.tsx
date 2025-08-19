@@ -16,7 +16,7 @@ const navItems = [
   { href: '/swaps', icon: Repeat, label: 'Swaps' },
   { href: '/messages', icon: MessageSquare, label: 'Messages' },
   { href: '/notifications', icon: Bell, label: 'Notifications' },
-  { href: `/${users[0].username}`, icon: User, label: 'Profile' },
+  { href: `/profile`, icon: User, label: 'Profile' },
 ];
 
 export function DesktopSidebar() {
@@ -66,7 +66,7 @@ export function DesktopSidebar() {
         </div>
       </div>
       <div className="mt-auto">
-         <Link href={`/${currentUser.username}`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary">
+         <Link href={`/profile`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary">
           <UserAvatar user={currentUser} />
           <div>
             <p className="font-semibold">{currentUser.name}</p>
