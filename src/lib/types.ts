@@ -5,8 +5,7 @@ export interface User {
   avatarUrl: string;
   rating?: number;
   reviewCount?: number;
-  isVerified?: boolean;
-  isPro?: boolean;
+  swapCount?: number;
   skills?: { name: string; icon?: string }[];
   location?: string;
   memberSince?: string;

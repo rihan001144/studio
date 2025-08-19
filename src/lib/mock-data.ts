@@ -8,8 +8,7 @@ export const users: User[] = [
     avatarUrl: 'https://placehold.co/100x100.png',
     rating: 4.9,
     reviewCount: 125,
-    isVerified: true,
-    isPro: true,
+    swapCount: 1500,
     skills: [
       { name: 'Logo Design', icon: 'Paintbrush' },
       { name: 'UI/UX', icon: 'Layout' },
@@ -21,7 +20,13 @@ export const users: User[] = [
     lastDelivery: '1 day ago',
     about: 'Passionate designer and photographer helping startups build beautiful and functional products. I specialize in creating modern and minimalist designs.'
   },
-  { id: 'u2', username: 'sarahdev', name: 'Sarah Lee', avatarUrl: 'https://placehold.co/100x100.png' },
+  { 
+    id: 'u2', 
+    username: 'sarahdev', 
+    name: 'Sarah Lee', 
+    avatarUrl: 'https://placehold.co/100x100.png',
+    swapCount: 2100,
+  },
   { 
     id: 'u3', 
     username: 'mikephoto', 
@@ -29,8 +34,7 @@ export const users: User[] = [
     avatarUrl: 'https://placehold.co/100x100.png',
     rating: 5.0,
     reviewCount: 88,
-    isVerified: true,
-    isPro: false,
+    swapCount: 150,
     skills: [
         { name: 'Photography', icon: 'Camera' },
         { name: 'Photo Editing', icon: 'PenTool' }
@@ -48,8 +52,7 @@ export const users: User[] = [
     avatarUrl: 'https://placehold.co/100x100.png',
     rating: 4.8,
     reviewCount: 210,
-    isVerified: true,
-    isPro: true,
+    swapCount: 600,
     skills: [
         { name: 'Copywriting', icon: 'Pencil' },
         { name: 'Content Strategy', icon: 'Megaphone' },
@@ -61,7 +64,13 @@ export const users: User[] = [
     lastDelivery: '8 hours ago',
     about: 'I help businesses grow with compelling stories and effective content strategies. Let\'s create content that converts.'
   },
-  { id: 'u5', username: 'brianmusic', name: 'Brian Kim', avatarUrl: 'https://placehold.co/100x100.png' },
+  { 
+    id: 'u5', 
+    username: 'brianmusic', 
+    name: 'Brian Kim', 
+    avatarUrl: 'https://placehold.co/100x100.png',
+    swapCount: 25,
+  },
 ];
 
 export const stories: Story[] = [

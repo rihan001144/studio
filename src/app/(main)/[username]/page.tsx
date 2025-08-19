@@ -15,9 +15,14 @@ import {
   Clock,
   PackageCheck,
   Award,
+  Gem,
+  Medal,
+  Plus,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { RequestSwapDialog } from '@/components/request-swap-dialog';
+import { cn } from '@/lib/utils';
+import type { User } from '@/lib/types';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -31,8 +36,47 @@ const InfoBlock = ({ icon: Icon, label, value }: { icon: React.ElementType, labe
   </div>
 );
 
+const getAchievement = (swapCount: number) => {
+    if (swapCount >= 2000) {
+        return { name: 'PRO PLUS', icon: Plus, color: 'bg-black text-white', borderColor: 'border-gray-700' };
+    }
+    if (swapCount >= 1000) {
+        return { name: 'PRO', icon: Award, color: 'bg-purple-600 text-white', borderColor: 'border-purple-400' };
+    }
+    if (swapCount >= 500) {
+        return { name: 'Diamond', icon: Gem, color: 'bg-sky-500 text-white', borderColor: 'border-sky-300' };
+    }
+    if (swapCount >= 100) {
+        return { name: 'Gold', icon: Medal, color: 'bg-amber-500 text-white', borderColor: 'border-amber-300' };
+    }
+    return { name: 'Silver', icon: Medal, color: 'bg-slate-500 text-white', borderColor: 'border-slate-300' };
+};
+
+const AchievementBadge = ({ user }: { user: User }) => {
+    const achievement = getAchievement(user.swapCount || 0);
+    const Icon = achievement.icon;
+    return (
+        <Badge variant="secondary" className={cn("border", achievement.color, achievement.borderColor)}>
+            <Icon className="h-4 w-4 mr-1" /> {achievement.name}
+        </Badge>
+    );
+};
+
 export default function UserProfilePage({ params }: { params: { username: string } }) {
-  const user = users.find(u => u.username === params.username) || users[0];
+  const user = users.find(u => u.username === params.username);
+
+  if (!user) {
+    return (
+      <div className="container mx-auto max-w-2xl p-4">
+        <Card>
+            <CardContent className="p-8">
+              <p className="text-muted-foreground text-center">User not found.</p>
+            </CardContent>
+          </Card>
+      </div>
+    )
+  }
+
   const userPosts = posts.filter(p => p.user.id === user.id);
 
   return (
@@ -65,16 +109,7 @@ export default function UserProfilePage({ params }: { params: { username: string
           </div>
           
           <div className="mt-6 flex flex-wrap gap-2 justify-center">
-            {user.isVerified && (
-              <Badge variant="secondary" className="bg-blue-100 text-primary border-primary/20">
-                <BadgeCheck className="h-4 w-4 mr-1" /> Verified by Swap Connect
-              </Badge>
-            )}
-             {user.isPro && (
-              <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200">
-                <Award className="h-4 w-4 mr-1" /> PRO
-              </Badge>
-            )}
+            <AchievementBadge user={user} />
           </div>
           
           {user.skills && user.skills.length > 0 && (
