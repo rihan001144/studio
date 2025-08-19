@@ -7,7 +7,7 @@ export interface User {
   reviewCount?: number;
   isVerified?: boolean;
   isPro?: boolean;
-  skills?: { name: string; icon?: React.ElementType }[];
+  skills?: { name: string; icon?: string }[];
   location?: string;
   memberSince?: string;
   avgResponseTime?: string;

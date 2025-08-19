@@ -1,4 +1,3 @@
-import { Codepen, Layout, Megaphone, Mic, Paintbrush, Pencil } from 'lucide-react';
 import type { User, Story, SwapPost, Comment } from './types';
 
 export const users: User[] = [
@@ -12,9 +11,9 @@ export const users: User[] = [
     isVerified: true,
     isPro: true,
     skills: [
-      { name: 'Logo Design', icon: Paintbrush },
-      { name: 'UI/UX', icon: Layout },
-      { name: 'Branding', icon: Megaphone }
+      { name: 'Logo Design', icon: 'Paintbrush' },
+      { name: 'UI/UX', icon: 'Layout' },
+      { name: 'Branding', icon: 'Megaphone' }
     ],
     location: 'New York, USA',
     memberSince: 'June 2023',
@@ -33,8 +32,8 @@ export const users: User[] = [
     isVerified: true,
     isPro: false,
     skills: [
-        { name: 'Photography', icon: Paintbrush },
-        { name: 'Photo Editing', icon: Layout }
+        { name: 'Photography', icon: 'Camera' },
+        { name: 'Photo Editing', icon: 'PenTool' }
     ],
     location: 'London, UK',
     memberSince: 'Jan 2024',
@@ -52,9 +51,9 @@ export const users: User[] = [
     isVerified: true,
     isPro: true,
     skills: [
-        { name: 'Copywriting', icon: Pencil },
-        { name: 'Content Strategy', icon: Megaphone },
-        { name: 'SEO', icon: Codepen }
+        { name: 'Copywriting', icon: 'Pencil' },
+        { name: 'Content Strategy', icon: 'Megaphone' },
+        { name: 'SEO', icon: 'Codepen' }
     ],
     location: 'Sydney, AUS',
     memberSince: 'Feb 2023',

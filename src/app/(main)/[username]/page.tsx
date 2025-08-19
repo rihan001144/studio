@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { SwapPostCard } from '@/components/swap-post';
 import { posts, users } from '@/lib/mock-data';
+import * as LucideIcons from 'lucide-react';
 import {
   MessageSquare,
   Repeat,
@@ -16,6 +17,10 @@ import {
   Award,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+
+type IconName = keyof typeof LucideIcons;
+
+const iconMap: Record<string, React.ElementType> = LucideIcons;
 
 const InfoBlock = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: string }) => (
   <div className="flex items-center text-sm">
@@ -75,12 +80,15 @@ export default function UserProfilePage({ params }: { params: { username: string
               <div>
                 <h2 className="text-lg font-semibold font-headline mb-3 text-center">Skills</h2>
                 <div className="flex flex-wrap gap-3 justify-center">
-                  {user.skills.map((skill, index) => (
-                    <div key={index} className="flex flex-col items-center gap-2 p-3 rounded-lg border w-24">
-                      {skill.icon && <skill.icon className="h-6 w-6 text-primary" />}
-                      <span className="text-xs text-center">{skill.name}</span>
-                    </div>
-                  ))}
+                  {user.skills.map((skill, index) => {
+                    const IconComponent = skill.icon ? iconMap[skill.icon as IconName] : null;
+                    return (
+                      <div key={index} className="flex flex-col items-center gap-2 p-3 rounded-lg border w-24">
+                        {IconComponent && <IconComponent className="h-6 w-6 text-primary" />}
+                        <span className="text-xs text-center">{skill.name}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </>
