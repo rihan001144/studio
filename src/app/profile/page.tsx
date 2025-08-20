@@ -25,16 +25,20 @@ import {
   X,
   PlusCircle,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { User as MockUser, SwapPost } from '@/lib/types';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/auth-provider';
 import { Skeleton } from '@/components/ui/skeleton';
+import { updateProfile } from 'firebase/auth';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '@/lib/firebase';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -82,7 +86,10 @@ export default function MyProfilePage() {
   const [newSkill, setNewSkill] = useState('');
   const [userPosts, setUserPosts] = useState<SwapPost[]>([]);
   const { toast } = useToast();
-  
+  const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     if (authUser) {
       const userProfile = {
@@ -100,27 +107,70 @@ export default function MyProfilePage() {
     }
   }, [authUser]);
 
-  const handleEditToggle = () => {
-    if (isEditing && editedUser) {
-        setCurrentUser(editedUser);
-        
-        // Update the user information in the posts as well
-        const updatedPosts = userPosts.map(post => ({
-            ...post,
-            user: editedUser
-        }));
-        setUserPosts(updatedPosts);
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setProfilePhoto(file);
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+      if (editedUser) {
+        setEditedUser(prev => ({ ...prev!, avatarUrl: url }));
+      }
+    }
+  };
+  
+  const handleEditToggle = async () => {
+    if (isEditing && editedUser && authUser) {
+        let photoURL = authUser.photoURL;
+        if (profilePhoto) {
+            try {
+                const storageRef = ref(storage, `profile_photos/${authUser.uid}`);
+                await uploadBytes(storageRef, profilePhoto);
+                photoURL = await getDownloadURL(storageRef);
+            } catch (error) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Upload Failed',
+                    description: 'Could not upload your new profile photo.',
+                });
+                return;
+            }
+        }
 
-        toast({
-            title: 'Profile Updated!',
-            description: 'Your changes have been saved successfully.',
-        });
+        try {
+            await updateProfile(authUser, {
+                displayName: editedUser.name,
+                photoURL: photoURL,
+            });
+
+            const updatedUser = { ...editedUser, avatarUrl: photoURL || editedUser.avatarUrl };
+            setCurrentUser(updatedUser);
+            
+            const updatedPosts = userPosts.map(post => ({
+                ...post,
+                user: updatedUser
+            }));
+            setUserPosts(updatedPosts);
+    
+            toast({
+                title: 'Profile Updated!',
+                description: 'Your changes have been saved successfully.',
+            });
+        } catch (error) {
+             toast({
+                variant: 'destructive',
+                title: 'Update Failed',
+                description: 'Could not update your profile.',
+            });
+        }
     }
     setIsEditing(!isEditing);
   };
 
   const handleCancel = () => {
       setEditedUser(currentUser);
+      setPreviewUrl(null);
+      setProfilePhoto(null);
       setIsEditing(false);
   }
   
@@ -165,7 +215,28 @@ export default function MyProfilePage() {
       <Card className="overflow-hidden">
         <CardContent className="p-6">
           <div className="flex flex-col items-center text-center">
-            <UserAvatar user={currentUser} className="h-28 w-28 border-4 border-background shadow-md" />
+            <div className="relative">
+              <UserAvatar user={editedUser} className="h-28 w-28 border-4 border-background shadow-md" />
+              {isEditing && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="absolute inset-0 flex items-center justify-center bg-black/50 text-white rounded-full opacity-0 hover:opacity-100 transition-opacity"
+                  >
+                    <Upload className="h-8 w-8" />
+                  </button>
+                  <Input
+                    type="file"
+                    className="hidden"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    accept="image/*"
+                  />
+                </>
+              )}
+            </div>
+
             {isEditing ? (
                  <Input 
                     name="name"
@@ -209,7 +280,7 @@ export default function MyProfilePage() {
           </div>
 
           <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
-             <Button size="lg" className="flex-1" onClick={handleEditToggle}>
+             <Button size="lg" className="flex-1" onClick={handleEditToggle} disabled={!authUser}>
                 {isEditing ? <Save className="mr-2 h-5 w-5" /> : <Edit className="mr-2 h-5 w-5" />}
                 {isEditing ? 'Save Changes' : 'Edit Your Profile'}
              </Button>
