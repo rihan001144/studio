@@ -14,6 +14,7 @@ import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 
 import { auth, googleProvider } from '@/lib/firebase';
 import { Separator } from '@/components/ui/separator';
 import { FirebaseError } from 'firebase/app';
+import React from 'react';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
