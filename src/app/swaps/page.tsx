@@ -8,8 +8,9 @@ import { useToast } from '@/hooks/use-toast';
 import { users as initialUsers } from '@/lib/mock-data';
 import type { User } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { RateSwapDialog } from '@/components/rate-swap-dialog';
 
-type Swap = { user: User; wants: string; offers: string };
+type Swap = { user: User; wants: string; offers: string; rated?: boolean };
 
 type SwapCardProps = {
   swap: Swap;
@@ -18,9 +19,10 @@ type SwapCardProps = {
   onDecline?: (user: User) => void;
   onCancel?: (user: User) => void;
   onComplete?: (user: User) => void;
+  onRate?: (user: User) => void;
 };
 
-const SwapCard = ({ swap, type, onAccept, onDecline, onCancel, onComplete }: SwapCardProps) => (
+const SwapCard = ({ swap, type, onAccept, onDecline, onCancel, onComplete, onRate }: SwapCardProps) => (
   <Card>
     <CardHeader className="flex flex-row items-center gap-3 space-y-0 p-4">
        <UserAvatar user={swap.user} />
@@ -60,8 +62,19 @@ const SwapCard = ({ swap, type, onAccept, onDecline, onCancel, onComplete }: Swa
                 Mark as Complete
             </Button>
         )}
-        {type === 'completed' && (
-             <p className="text-sm text-center text-green-600 font-semibold">Swap Completed Successfully!</p>
+        {type === 'completed' && onRate && (
+             <div className="text-center">
+                <p className="text-sm text-green-600 font-semibold mb-2">Swap Completed Successfully!</p>
+                <RateSwapDialog 
+                    user={swap.user} 
+                    onReviewSubmit={() => onRate(swap.user)} 
+                    isRated={swap.rated}
+                >
+                    <Button size="sm" className="w-full" variant="outline" disabled={swap.rated}>
+                        {swap.rated ? 'Review Submitted' : 'Rate Swap'}
+                    </Button>
+                </RateSwapDialog>
+             </div>
         )}
     </CardContent>
   </Card>
@@ -121,18 +134,19 @@ export default function SwapsPage() {
   const handleComplete = (user: User) => {
     const swapToComplete = inProgressSwaps.find(s => s.user.id === user.id);
     if(swapToComplete) {
-        setCompletedSwaps(prev => [...prev, swapToComplete]);
+        setCompletedSwaps(prev => [...prev, { ...swapToComplete, rated: false }]);
         setInProgressSwaps(swaps => swaps.filter(s => s.user.id !== user.id));
-
-        // Here you would typically update the backend. 
-        // For now, we'll just show a toast.
         toast({
             title: 'Swap Completed!',
-            description: `Your swap with ${user.name} is now marked as complete. Your swap count will be updated.`
+            description: `Your swap with ${user.name} is now marked as complete. You can now rate this swap.`
         });
     }
   };
-
+  
+  const handleRate = (user: User) => {
+    setCompletedSwaps(swaps => swaps.map(s => s.user.id === user.id ? { ...s, rated: true } : s));
+    // In a real app, you would also update the user's rating and review count here.
+  };
 
   return (
     <div className="container mx-auto max-w-2xl p-0 md:p-4">
@@ -207,6 +221,7 @@ export default function SwapsPage() {
                   key={swap.user.id}
                   swap={swap}
                   type="completed"
+                  onRate={handleRate}
                 />
               ))
             ) : (
