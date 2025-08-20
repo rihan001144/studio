@@ -10,7 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { sendPasswordResetEmailFlow } from '@/ai/flows/send-reset-email-flow';
+import { sendPasswordResetEmail } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 
 const forgotPasswordSchema = z.object({
@@ -32,17 +33,20 @@ export default function ForgotPasswordPage() {
 
   const onSubmit = async (data: ForgotPasswordFormValues) => {
     try {
-      const result = await sendPasswordResetEmailFlow(data.email);
-      if (result.success) {
-        setIsSent(true);
-      } else {
-        throw new Error(result.error || 'An unexpected error occurred.');
-      }
+      await sendPasswordResetEmail(auth, data.email);
+      setIsSent(true);
     } catch (error: any) {
+      // Note: We show a success message even for "user not found" errors
+      // to prevent email enumeration attacks. The user experience is the same.
+      if (error.code === 'auth/user-not-found') {
+        setIsSent(true);
+        return;
+      }
+
       toast({
         variant: 'destructive',
         title: 'Failed to Send Email',
-        description: error.message || 'Could not send password reset email. Please try again.',
+        description: 'Could not send password reset email. Please try again later.',
       });
     }
   };
