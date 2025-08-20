@@ -25,20 +25,19 @@ import {
   X,
   PlusCircle,
   Trash2,
-  Upload,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { User as MockUser, SwapPost } from '@/lib/types';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/auth-provider';
 import { Skeleton } from '@/components/ui/skeleton';
 import { updateProfile } from 'firebase/auth';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { storage } from '@/lib/firebase';
+import { AvatarSelectionDialog } from '@/components/avatar-selection-dialog';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -86,8 +85,6 @@ export default function MyProfilePage() {
   const [newSkill, setNewSkill] = useState('');
   const [userPosts, setUserPosts] = useState<SwapPost[]>([]);
   const { toast } = useToast();
-  const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (authUser) {
@@ -106,49 +103,25 @@ export default function MyProfilePage() {
     }
   }, [authUser]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setProfilePhoto(file);
-      const url = URL.createObjectURL(file);
-      if (editedUser) {
-        setEditedUser(prev => ({ ...prev!, avatarUrl: url }));
-      }
+  const handleAvatarSelect = (avatarUrl: string) => {
+    if (editedUser) {
+      setEditedUser(prev => ({ ...prev!, avatarUrl }));
     }
   };
   
   const handleEditToggle = async () => {
     if (isEditing && editedUser && authUser) {
-        let finalPhotoURL = authUser.photoURL; // Start with the existing URL
-
-        if (profilePhoto) { // If a new file was selected
-            try {
-                const storageRef = ref(storage, `profile_photos/${authUser.uid}`);
-                await uploadBytes(storageRef, profilePhoto);
-                finalPhotoURL = await getDownloadURL(storageRef); // Get the new URL
-            } catch (error) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Upload Failed',
-                    description: 'Could not upload your new profile photo.',
-                });
-                return; // Stop if upload fails
-            }
-        }
-
         try {
             await updateProfile(authUser, {
                 displayName: editedUser.name,
-                photoURL: finalPhotoURL, // Use the final URL (either old or new)
+                photoURL: editedUser.avatarUrl,
             });
 
-            // Update local state with the saved data
-            const updatedUser = { ...editedUser, avatarUrl: finalPhotoURL || editedUser.avatarUrl };
-            setCurrentUser(updatedUser);
+            setCurrentUser(editedUser);
             
             const updatedPosts = userPosts.map(post => ({
                 ...post,
-                user: updatedUser
+                user: editedUser
             }));
             setUserPosts(updatedPosts);
     
@@ -156,7 +129,6 @@ export default function MyProfilePage() {
                 title: 'Profile Updated!',
                 description: 'Your changes have been saved successfully.',
             });
-            setProfilePhoto(null); // Clear the selected file after saving
         } catch (error) {
              toast({
                 variant: 'destructive',
@@ -170,7 +142,6 @@ export default function MyProfilePage() {
 
   const handleCancel = () => {
       setEditedUser(currentUser);
-      setProfilePhoto(null);
       setIsEditing(false);
   }
   
@@ -216,24 +187,17 @@ export default function MyProfilePage() {
         <CardContent className="p-6">
           <div className="flex flex-col items-center text-center">
             <div className="relative">
-              <UserAvatar user={editedUser} className="h-28 w-28 border-4 border-background shadow-md" />
-              {isEditing && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="absolute inset-0 flex items-center justify-center bg-black/50 text-white rounded-full opacity-0 hover:opacity-100 transition-opacity"
-                  >
-                    <Upload className="h-8 w-8" />
+              {isEditing ? (
+                <AvatarSelectionDialog onAvatarSelect={handleAvatarSelect}>
+                  <button type="button" className="relative group">
+                    <UserAvatar user={editedUser} className="h-28 w-28 border-4 border-background shadow-md" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ImageIcon className="h-8 w-8" />
+                    </div>
                   </button>
-                  <Input
-                    type="file"
-                    className="hidden"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    accept="image/*"
-                  />
-                </>
+                </AvatarSelectionDialog>
+              ) : (
+                <UserAvatar user={currentUser} className="h-28 w-28 border-4 border-background shadow-md" />
               )}
             </div>
 
