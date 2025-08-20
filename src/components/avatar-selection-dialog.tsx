@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -15,14 +16,14 @@ import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 
 const avatars = [
-  { id: 'male1', src: 'https://placehold.co/128x128.png', hint: '3d avatar man glasses' },
-  { id: 'female1', src: 'https://placehold.co/128x128.png', hint: '3d avatar woman' },
-  { id: 'male2', src: 'https://placehold.co/128x128.png', hint: '3d avatar man beard' },
-  { id: 'female2', src: 'https://placehold.co/128x128.png', hint: '3d avatar woman glasses' },
-  { id: 'male3', src: 'https://placehold.co/128x128.png', hint: '3d avatar boy smiling' },
-  { id: 'female3', src: 'https://placehold.co/128x128.png', hint: '3d avatar girl' },
-  { id: 'male4', src: 'https://placehold.co/128x128.png', hint: '3d avatar man smiling' },
-  { id: 'female4', src: 'https://placehold.co/128x128.png', hint: '3d avatar woman short hair' },
+  { id: 'male1', src: 'https://images.unsplash.com/photo-1639747280804-dd2d6b3d88ac?q=80&w=128&auto=format&fit=crop', hint: '3d avatar man glasses' },
+  { id: 'female1', src: 'https://images.unsplash.com/photo-1639747280946-b2d2a46c24de?q=80&w=128&auto=format&fit=crop', hint: '3d avatar woman' },
+  { id: 'male2', src: 'https://images.unsplash.com/photo-1639747280894-2e827b0bba28?q=80&w=128&auto=format&fit=crop', hint: '3d avatar man beard' },
+  { id: 'female2', src: 'https://images.unsplash.com/photo-1639747280939-063a58e0a2e7?q=80&w=128&auto=format&fit=crop', hint: '3d avatar woman glasses' },
+  { id: 'male3', src: 'https://images.unsplash.com/photo-1639747280839-83b646c8b417?q=80&w=128&auto=format&fit=crop', hint: '3d avatar boy smiling' },
+  { id: 'female3', src: 'https://images.unsplash.com/photo-1639747280818-6c0b3bf4ca56?q=80&w=128&auto=format&fit=crop', hint: '3d avatar girl' },
+  { id: 'male4', src: 'https://images.unsplash.com/photo-1639747280948-4a13d1a896d8?q=80&w=128&auto=format&fit=crop', hint: '3d avatar man smiling' },
+  { id: 'female4', src: 'https://images.unsplash.com/photo-1639747280816-834224106574?q=80&w=128&auto=format&fit=crop', hint: '3d avatar woman short hair' },
 ];
 
 interface AvatarSelectionDialogProps {
