@@ -1,3 +1,4 @@
+
 export interface User {
   id: string;
   username: string;
@@ -19,6 +20,7 @@ export interface Story {
   user: User;
   imageUrl?: string;
   content?: string;
+  views?: number;
 }
 
 export interface Comment {
