@@ -21,10 +21,16 @@ import {
   Medal,
   Plus,
   Edit,
+  Save,
+  X,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { User } from '@/lib/types';
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -65,8 +71,37 @@ const AchievementBadge = ({ user }: { user: User }) => {
 };
 
 export default function MyProfilePage() {
-  const user = users[0]; // Assuming current user is the first one
+  const [user, setUser] = useState(users[0]); // Assuming current user is the first one
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedUser, setEditedUser] = useState(user);
+  const { toast } = useToast();
+
   const userPosts = posts.filter(p => p.user.id === user.id);
+  
+  const handleEditToggle = () => {
+    if (isEditing) {
+        // Save logic
+        setUser(editedUser);
+        toast({
+            title: 'Profile Updated!',
+            description: 'Your changes have been saved successfully.',
+        });
+    } else {
+        setEditedUser(user);
+    }
+    setIsEditing(!isEditing);
+  };
+
+  const handleCancel = () => {
+      setEditedUser(user);
+      setIsEditing(false);
+  }
+  
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const { name, value } = e.target;
+      setEditedUser(prev => ({ ...prev, [name]: value }));
+  }
+
 
   return (
     <div className="container mx-auto max-w-2xl p-4">
@@ -74,7 +109,16 @@ export default function MyProfilePage() {
         <CardContent className="p-6">
           <div className="flex flex-col items-center text-center">
             <UserAvatar user={user} className="h-28 w-28 border-4 border-background shadow-md" />
-            <h1 className="text-3xl font-bold font-headline mt-4">{user.name}</h1>
+            {isEditing ? (
+                 <Input 
+                    name="name"
+                    className="text-3xl font-bold font-headline mt-4 text-center h-12" 
+                    value={editedUser.name}
+                    onChange={handleInputChange}
+                />
+            ) : (
+                <h1 className="text-3xl font-bold font-headline mt-4">{user.name}</h1>
+            )}
             <p className="text-muted-foreground">@{user.username}</p>
             
             {user.rating && (
@@ -87,9 +131,15 @@ export default function MyProfilePage() {
           </div>
 
           <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
-             <Button size="lg" className="flex-1">
-                <Edit className="mr-2 h-5 w-5" /> Edit Your Profile
+             <Button size="lg" className="flex-1" onClick={handleEditToggle}>
+                {isEditing ? <Save className="mr-2 h-5 w-5" /> : <Edit className="mr-2 h-5 w-5" />}
+                {isEditing ? 'Save Changes' : 'Edit Your Profile'}
              </Button>
+             {isEditing && (
+                 <Button size="lg" variant="outline" onClick={handleCancel}>
+                     <X className="mr-2 h-5 w-5" /> Cancel
+                 </Button>
+             )}
           </div>
           
           <div className="mt-6 flex flex-wrap gap-2 justify-center">
@@ -119,7 +169,20 @@ export default function MyProfilePage() {
           <Separator className="my-6" />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {user.location && <InfoBlock icon={MapPin} label="Location" value={user.location} />}
+             {isEditing ? (
+                <div className="flex items-center text-sm">
+                    <MapPin className="h-4 w-4 mr-2 text-muted-foreground" />
+                    <span className="font-semibold">Location:</span>
+                    <Input 
+                        name="location"
+                        className="ml-2 h-8"
+                        value={editedUser.location || ''}
+                        onChange={handleInputChange}
+                    />
+                </div>
+            ) : (
+                user.location && <InfoBlock icon={MapPin} label="Location" value={user.location} />
+            )}
             {user.memberSince && <InfoBlock icon={Calendar} label="Member Since" value={user.memberSince} />}
             {user.avgResponseTime && <InfoBlock icon={Clock} label="Avg. Response" value={user.avgResponseTime} />}
             {user.lastDelivery && <InfoBlock icon={PackageCheck} label="Last Swap" value={user.lastDelivery} />}
@@ -130,9 +193,19 @@ export default function MyProfilePage() {
               <Separator className="my-6" />
               <div>
                 <h2 className="text-lg font-semibold font-headline mb-2">About Me</h2>
-                <p className="text-sm text-muted-foreground">
-                    {user.about}
-                </p>
+                {isEditing ? (
+                    <Textarea 
+                        name="about"
+                        className="text-sm text-muted-foreground"
+                        value={editedUser.about || ''}
+                        onChange={handleInputChange}
+                        rows={5}
+                    />
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        {user.about}
+                    </p>
+                )}
               </div>
             </>
            )}
