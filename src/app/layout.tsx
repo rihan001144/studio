@@ -19,7 +19,7 @@ const fontSpaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Swaporiaa",
+  title: "Swap Connect",
   description: "A platform to swap skills and services.",
 };
 

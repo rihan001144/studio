@@ -22,7 +22,7 @@ export default function SignupPage() {
       await signInWithPopup(auth, provider);
       toast({
         title: 'Account Created!',
-        description: 'Welcome to Swaporiaa.',
+        description: 'Welcome to Swap Connect.',
       });
       router.push('/');
     } catch (error: any) {
@@ -32,6 +32,8 @@ export default function SignupPage() {
             description = 'Sign-up process was cancelled.';
         } else if (error.code === 'auth/account-exists-with-different-credential') {
             description = 'An account already exists with the same email address. Please login instead.';
+        } else if (error.code === 'auth/operation-not-allowed') {
+            description = 'Sign-up method is not enabled in Firebase. Please contact support.';
         }
       }
       toast({

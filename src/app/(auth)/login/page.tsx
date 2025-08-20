@@ -31,6 +31,8 @@ export default function LoginPage() {
             description = 'Sign-in process was cancelled.';
         } else if (error.code === 'auth/account-exists-with-different-credential') {
             description = 'An account already exists with the same email address but different sign-in credentials.';
+        } else if (error.code === 'auth/operation-not-allowed') {
+            description = 'Sign-in method is not enabled in Firebase. Please contact support.';
         }
       }
       toast({

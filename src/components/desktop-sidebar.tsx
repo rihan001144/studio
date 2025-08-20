@@ -96,7 +96,7 @@ export function DesktopSidebar() {
           >
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
           </svg>
-          <h1 className="text-2xl font-headline font-bold text-foreground">Swaporiaa</h1>
+          <h1 className="text-2xl font-headline font-bold text-foreground">Swap Connect</h1>
         </Link>
         <nav className="flex flex-col gap-y-2 mt-4">
           {navItems.map((item) => (
