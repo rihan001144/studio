@@ -30,14 +30,15 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { User as MockUser, SwapPost } from '@/lib/types';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/auth-provider';
 import { Skeleton } from '@/components/ui/skeleton';
 import { updateProfile } from 'firebase/auth';
-import { AvatarSelectionDialog } from '@/components/avatar-selection-dialog';
+import { storage } from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -85,6 +86,11 @@ export default function MyProfilePage() {
   const [newSkill, setNewSkill] = useState('');
   const [userPosts, setUserPosts] = useState<SwapPost[]>([]);
   const { toast } = useToast();
+  
+  const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
 
   useEffect(() => {
     if (authUser) {
@@ -102,26 +108,29 @@ export default function MyProfilePage() {
       setUserPosts(postsForUser);
     }
   }, [authUser]);
-
-  const handleAvatarSelect = (avatarUrl: string) => {
-    if (editedUser) {
-      setEditedUser(prev => ({ ...prev!, avatarUrl }));
-    }
-  };
   
   const handleEditToggle = async () => {
     if (isEditing && editedUser && authUser) {
         try {
+            let photoURL = authUser.photoURL;
+
+            if (profileImageFile) {
+                const storageRef = ref(storage, `profile_photos/${authUser.uid}`);
+                await uploadBytes(storageRef, profileImageFile);
+                photoURL = await getDownloadURL(storageRef);
+            }
+
             await updateProfile(authUser, {
                 displayName: editedUser.name,
-                photoURL: editedUser.avatarUrl,
+                photoURL: photoURL,
             });
 
-            setCurrentUser(editedUser);
+            const finalUser = { ...editedUser, avatarUrl: photoURL || editedUser.avatarUrl };
+            setCurrentUser(finalUser);
             
             const updatedPosts = userPosts.map(post => ({
                 ...post,
-                user: editedUser
+                user: finalUser
             }));
             setUserPosts(updatedPosts);
     
@@ -129,6 +138,8 @@ export default function MyProfilePage() {
                 title: 'Profile Updated!',
                 description: 'Your changes have been saved successfully.',
             });
+            setProfileImageFile(null);
+            setPreviewUrl(null);
         } catch (error) {
              toast({
                 variant: 'destructive',
@@ -143,6 +154,8 @@ export default function MyProfilePage() {
   const handleCancel = () => {
       setEditedUser(currentUser);
       setIsEditing(false);
+      setProfileImageFile(null);
+      setPreviewUrl(null);
   }
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -151,6 +164,14 @@ export default function MyProfilePage() {
         setEditedUser(prev => ({ ...prev!, [name]: value }));
       }
   }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setProfileImageFile(file);
+      setPreviewUrl(URL.createObjectURL(file));
+    }
+  };
 
   const handleAddSkill = () => {
     if (newSkill.trim() && editedUser && !editedUser.skills?.some(s => s.name.toLowerCase() === newSkill.trim().toLowerCase())) {
@@ -181,6 +202,12 @@ export default function MyProfilePage() {
     );
   }
 
+  const displayUser = {
+      ...currentUser,
+      avatarUrl: previewUrl || currentUser.avatarUrl,
+  };
+
+
   return (
     <div className="container mx-auto max-w-2xl p-4">
       <Card className="overflow-hidden">
@@ -188,14 +215,19 @@ export default function MyProfilePage() {
           <div className="flex flex-col items-center text-center">
             <div className="relative">
               {isEditing ? (
-                <AvatarSelectionDialog onAvatarSelect={handleAvatarSelect}>
-                  <button type="button" className="relative group">
-                    <UserAvatar user={editedUser} className="h-28 w-28 border-4 border-background shadow-md" />
+                  <button type="button" className="relative group" onClick={() => fileInputRef.current?.click()}>
+                    <UserAvatar user={displayUser} className="h-28 w-28 border-4 border-background shadow-md" />
                     <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                       <ImageIcon className="h-8 w-8" />
                     </div>
+                     <Input
+                        type="file"
+                        className="hidden"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        accept="image/*"
+                      />
                   </button>
-                </AvatarSelectionDialog>
               ) : (
                 <UserAvatar user={currentUser} className="h-28 w-28 border-4 border-background shadow-md" />
               )}

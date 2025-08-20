@@ -10,12 +10,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, storage } from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { User, Image as ImageIcon } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { AvatarSelectionDialog } from '@/components/avatar-selection-dialog';
 
 const signupSchema = z
   .object({
@@ -35,7 +35,9 @@ type SignupFormValues = z.infer<typeof signupSchema>;
 export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [selectedAvatar, setSelectedAvatar] = useState<string>('');
+  const [profileImage, setProfileImage] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -48,12 +50,20 @@ export default function SignupPage() {
     },
   });
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setProfileImage(file);
+      setPreviewUrl(URL.createObjectURL(file));
+    }
+  };
+
   const onSubmit = async (data: SignupFormValues) => {
-    if (!selectedAvatar) {
+    if (!profileImage) {
       toast({
         variant: 'destructive',
-        title: 'Avatar Required',
-        description: 'Please select an avatar to create your account.',
+        title: 'Profile Photo Required',
+        description: 'Please upload a profile photo to create your account.',
       });
       return;
     }
@@ -62,9 +72,13 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
 
+      const storageRef = ref(storage, `profile_photos/${user.uid}`);
+      await uploadBytes(storageRef, profileImage);
+      const photoURL = await getDownloadURL(storageRef);
+
       await updateProfile(user, {
         displayName: data.name,
-        photoURL: selectedAvatar,
+        photoURL: photoURL,
       });
 
       toast({
@@ -113,16 +127,21 @@ export default function SignupPage() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
             <div className="flex flex-col items-center gap-2">
               <Avatar className="h-24 w-24">
-                <AvatarImage src={selectedAvatar || undefined} alt="Profile Photo" />
+                <AvatarImage src={previewUrl} alt="Profile Photo" />
                 <AvatarFallback>
                   <User className="h-12 w-12" />
                 </AvatarFallback>
               </Avatar>
-              <AvatarSelectionDialog onAvatarSelect={setSelectedAvatar}>
-                <Button type="button" variant="outline" size="sm">
-                  <ImageIcon className="mr-2 h-4 w-4" /> Choose Avatar
-                </Button>
-              </AvatarSelectionDialog>
+              <Input
+                type="file"
+                className="hidden"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                accept="image/*"
+              />
+              <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+                <ImageIcon className="mr-2 h-4 w-4" /> Upload Photo
+              </Button>
             </div>
             <FormField
               control={form.control}
