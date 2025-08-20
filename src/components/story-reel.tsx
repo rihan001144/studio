@@ -11,11 +11,13 @@ import { AddStoryDialog } from './add-story-dialog';
 import { useState, useEffect } from 'react';
 import type { Story } from '@/lib/types';
 import { StoryViewer } from './story-viewer';
+import { useAppContext } from '@/context/app-context';
 
 export function StoryReel() {
   const [stories, setStories] = useState<Story[]>([]);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
+  const { setIsModalOpen } = useAppContext();
 
   useEffect(() => {
     try {
@@ -43,6 +45,10 @@ export function StoryReel() {
       console.error("Failed to save stories to localStorage", error);
     }
   }, [stories]);
+
+  useEffect(() => {
+    setIsModalOpen(isViewerOpen);
+  }, [isViewerOpen, setIsModalOpen]);
 
   const handleStoryAdd = (newStory: Story) => {
     const storyWithViews = { ...newStory, views: 0 };

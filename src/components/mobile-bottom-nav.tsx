@@ -7,9 +7,11 @@ import { Home, Compass, Repeat, MessageSquare, User, PlusCircle } from 'lucide-r
 import { cn } from '@/lib/utils';
 import { CreateSwapDialog } from './create-swap-dialog';
 import { users } from '@/lib/mock-data';
+import { useAppContext } from '@/context/app-context';
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const { isModalOpen } = useAppContext();
   const currentUser = users[0];
   const isChatPage = /^\/messages\/.+$/.test(pathname);
   
@@ -21,7 +23,7 @@ export function MobileBottomNav() {
     { href: `/profile`, icon: User },
   ];
 
-  if (isChatPage) {
+  if (isChatPage || isModalOpen) {
     return null;
   }
 

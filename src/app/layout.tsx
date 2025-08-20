@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { AuthProvider } from "@/components/auth-provider";
 import { DesktopSidebar } from "@/components/desktop-sidebar";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { AppProvider } from "@/context/app-context";
 
 const fontInter = Inter({
   subsets: ["latin"],
@@ -36,13 +37,15 @@ export default function RootLayout({
           fontSpaceGrotesk.variable
         )}
       >
-        <AuthProvider>
-          <div className="min-h-screen w-full">
-            <DesktopSidebar />
-            <main className="lg:pl-64">{children}</main>
-            <MobileBottomNav />
-          </div>
-        </AuthProvider>
+        <AppProvider>
+          <AuthProvider>
+            <div className="min-h-screen w-full">
+              <DesktopSidebar />
+              <main className="lg:pl-64">{children}</main>
+              <MobileBottomNav />
+            </div>
+          </AuthProvider>
+        </AppProvider>
         <Toaster />
       </body>
     </html>
