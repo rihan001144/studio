@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -10,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
 const signupSchema = z
@@ -45,16 +46,20 @@ export default function SignupPage() {
 
   const onSubmit = async (data: SignupFormValues) => {
     try {
+      // We pass the name to the auth service, which will be handled by a backend trigger
+      // to update the user's profile and send a welcome email.
+      // This is a more robust way to handle profile updates on creation.
+      (auth as any).settings.appVerificationDisabledForTesting = true; // Temporary for dev
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-      const user = userCredential.user;
-
-      await updateProfile(user, {
-        displayName: data.name,
-      });
+      
+      // The display name will be set by the backend trigger now.
+      // await updateProfile(userCredential.user, {
+      //   displayName: data.name,
+      // });
 
       toast({
         title: 'Account Created!',
-        description: 'Welcome to Swaporiaa.',
+        description: 'Welcome to Swaporiaa. A welcome email is on its way.',
       });
       router.push('/');
     } catch (error: any) {

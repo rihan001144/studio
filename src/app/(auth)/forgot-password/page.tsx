@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { FirebaseError } from 'firebase/app';
 
 
 const forgotPasswordSchema = z.object({
@@ -40,7 +41,7 @@ export default function ForgotPasswordPage() {
       console.error("Password Reset Error:", error);
       // Note: We show a success message even for "user not found" errors
       // to prevent email enumeration attacks. The user experience is the same.
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
+      if (error instanceof FirebaseError && (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email')) {
         setIsSent(true); // Still pretend it was successful
         return;
       }
@@ -48,7 +49,7 @@ export default function ForgotPasswordPage() {
       toast({
         variant: 'destructive',
         title: 'Failed to Send Email',
-        description: 'Could not send password reset email. Please check your Firebase project settings.',
+        description: 'Could not send password reset email. Please check your Firebase project settings or API key restrictions.',
       });
     }
   };
