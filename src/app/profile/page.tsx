@@ -166,7 +166,19 @@ export default function MyProfilePage() {
             ) : (
                 <h1 className="text-3xl font-bold font-headline mt-4">{mockUser.name}</h1>
             )}
-            <p className="text-muted-foreground">@{mockUser.username}</p>
+             {isEditing ? (
+                <div className='flex items-center mt-1'>
+                    <span className="text-muted-foreground text-lg">@</span>
+                    <Input 
+                        name="username"
+                        className="text-muted-foreground text-lg h-8 border-0 shadow-none focus-visible:ring-1"
+                        value={editedUser.username}
+                        onChange={handleInputChange}
+                    />
+                </div>
+            ) : (
+                <p className="text-muted-foreground">@{mockUser.username}</p>
+            )}
             
             <div className="flex items-center gap-4 mt-2">
                 {mockUser.rating && (
