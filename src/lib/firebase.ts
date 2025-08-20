@@ -1,7 +1,7 @@
 
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
-import { getAuth, Auth } from "firebase/auth";
+import { getAuth, Auth, GoogleAuthProvider } from "firebase/auth";
 import { getStorage, FirebaseStorage } from "firebase/storage";
 
 // Your web app's Firebase configuration
@@ -25,5 +25,7 @@ if (!getApps().length) {
 
 const auth: Auth = getAuth(app);
 const storage: FirebaseStorage = getStorage(app);
+const googleProvider = new GoogleAuthProvider();
 
-export { app, auth, storage };
+
+export { app, auth, storage, googleProvider };

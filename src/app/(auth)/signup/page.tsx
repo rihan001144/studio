@@ -11,8 +11,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { createUserWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
+import { auth, googleProvider } from '@/lib/firebase';
+import { Separator } from '@/components/ui/separator';
+import React from 'react';
+import { FirebaseError } from 'firebase/app';
+
 
 const signupSchema = z
   .object({
@@ -32,6 +36,7 @@ type SignupFormValues = z.infer<typeof signupSchema>;
 export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -44,19 +49,39 @@ export default function SignupPage() {
     },
   });
 
-  const onSubmit = async (data: SignupFormValues) => {
+  const handleGoogleSignIn = async () => {
+    setIsSubmitting(true);
     try {
-      // We pass the name to the auth service, which will be handled by a backend trigger
-      // to update the user's profile and send a welcome email.
-      // This is a more robust way to handle profile updates on creation.
-      (auth as any).settings.appVerificationDisabledForTesting = true; // Temporary for dev
+      await signInWithPopup(auth, googleProvider);
+      toast({
+        title: 'Account Created!',
+        description: 'Welcome to Swaporiaa.',
+      });
+      router.push('/');
+    } catch (error: any) {
+      let description = 'Could not sign up with Google. Please try again.';
+      if (error instanceof FirebaseError) {
+        if (error.code === 'auth/popup-closed-by-user') {
+            description = 'Sign-up process was cancelled.';
+        }
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Sign Up Failed',
+        description,
+      });
+    } finally {
+        setIsSubmitting(false);
+    }
+  };
+
+
+  const onSubmit = async (data: SignupFormValues) => {
+    setIsSubmitting(true);
+    try {
+      (auth as any).settings.appVerificationDisabledForTesting = true; 
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       
-      // The display name will be set by the backend trigger now.
-      // await updateProfile(userCredential.user, {
-      //   displayName: data.name,
-      // });
-
       toast({
         title: 'Account Created!',
         description: 'Welcome to Swaporiaa. A welcome email is on its way.',
@@ -89,6 +114,8 @@ export default function SignupPage() {
         title: 'Sign Up Failed',
         description: errorMessage,
       });
+    } finally {
+        setIsSubmitting(false);
     }
   };
 
@@ -96,9 +123,18 @@ export default function SignupPage() {
     <Card className="mx-auto max-w-sm">
       <CardHeader>
         <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
-        <CardDescription>Enter your information to create an account</CardDescription>
+        <CardDescription>Get started by creating your account</CardDescription>
       </CardHeader>
       <CardContent>
+         <Button variant="outline" className="w-full text-base h-11" onClick={handleGoogleSignIn} disabled={isSubmitting}>
+             <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 23.4 172.9 62.3l-66.5 64.6C305.5 102.7 274.9 88 248 88c-73.2 0-133.1 59.9-133.1 133.1s59.9 133.1 133.1 133.1c76.1 0 124.3-54.4 128.6-109.8H248v-85.3h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
+            Continue with Google
+        </Button>
+         <div className="relative my-4 flex items-center">
+            <Separator className="shrink" />
+            <span className="px-4 text-xs text-muted-foreground">OR</span>
+            <Separator className="shrink" />
+        </div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
             <FormField
@@ -166,8 +202,8 @@ export default function SignupPage() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full text-lg h-12" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? 'Creating Account...' : 'Create an account'}
+            <Button type="submit" className="w-full text-lg h-12" disabled={isSubmitting}>
+              {isSubmitting ? 'Creating Account...' : 'Create an account'}
             </Button>
           </form>
         </Form>
