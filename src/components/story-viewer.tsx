@@ -9,6 +9,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { UserAvatar } from './user-avatar';
 import { Progress } from './ui/progress';
 import { Button } from './ui/button';
+import { StoryViewersSheet } from './story-viewers-sheet';
 
 interface StoryViewerProps {
   stories: Story[];
@@ -46,7 +47,8 @@ export function StoryViewer({ stories, initialStoryIndex, onClose }: StoryViewer
   }, [currentIndex, goToNextStory]);
   
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
+    // We check for the data-story-viewer attribute to ensure we're not closing when clicking on sheet content
+    if (e.target instanceof HTMLElement && e.target.dataset.storyViewer) {
       onClose();
     }
   };
@@ -54,10 +56,14 @@ export function StoryViewer({ stories, initialStoryIndex, onClose }: StoryViewer
   const story = stories[currentIndex];
   if (!story) return null;
 
+  // For demonstration, we'll show a mock list of viewers.
+  const viewers = [users[2], users[3]];
+
   return (
     <div 
         className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
         onClick={handleOverlayClick}
+        data-story-viewer="true"
     >
       <div className="relative w-full max-w-md h-[90vh] bg-background rounded-lg overflow-hidden flex flex-col shadow-2xl">
         <div className="absolute top-0 left-0 right-0 p-2 z-20">
@@ -94,9 +100,13 @@ export function StoryViewer({ stories, initialStoryIndex, onClose }: StoryViewer
         )}
         
         {story.user.id === currentUser.id && story.views !== undefined && (
-             <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2 bg-black/50 text-white px-3 py-1 rounded-full text-sm">
-                <Eye className="h-4 w-4" />
-                <span>{story.views} views</span>
+             <div className="absolute bottom-4 left-4 z-20">
+                <StoryViewersSheet viewers={viewers}>
+                  <div className="flex items-center gap-2 bg-black/50 text-white px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-black/70">
+                    <Eye className="h-4 w-4" />
+                    <span>{story.views} views</span>
+                  </div>
+                </StoryViewersSheet>
             </div>
         )}
       </div>
