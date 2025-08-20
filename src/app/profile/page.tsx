@@ -23,6 +23,8 @@ import {
   Edit,
   Save,
   X,
+  PlusCircle,
+  Trash2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -74,6 +76,7 @@ export default function MyProfilePage() {
   const [user, setUser] = useState(users[0]); // Assuming current user is the first one
   const [isEditing, setIsEditing] = useState(false);
   const [editedUser, setEditedUser] = useState(user);
+  const [newSkill, setNewSkill] = useState('');
   const { toast } = useToast();
 
   const userPosts = posts.filter(p => p.user.id === user.id);
@@ -100,6 +103,19 @@ export default function MyProfilePage() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const { name, value } = e.target;
       setEditedUser(prev => ({ ...prev, [name]: value }));
+  }
+
+  const handleAddSkill = () => {
+    if (newSkill.trim() && !editedUser.skills?.some(s => s.name.toLowerCase() === newSkill.trim().toLowerCase())) {
+        const updatedSkills = [...(editedUser.skills || []), { name: newSkill.trim() }];
+        setEditedUser(prev => ({...prev, skills: updatedSkills}));
+        setNewSkill('');
+    }
+  }
+
+  const handleRemoveSkill = (skillName: string) => {
+    const updatedSkills = editedUser.skills?.filter(s => s.name !== skillName);
+    setEditedUser(prev => ({...prev, skills: updatedSkills}));
   }
 
 
@@ -155,25 +171,52 @@ export default function MyProfilePage() {
             <AchievementBadge user={user} />
           </div>
           
-          {user.skills && user.skills.length > 0 && (
-             <>
+           <>
               <Separator className="my-6" />
               <div>
                 <h2 className="text-lg font-semibold font-headline mb-3 text-center">Skills</h2>
-                <div className="flex flex-wrap gap-3 justify-center">
-                  {user.skills.map((skill, index) => {
-                    const IconComponent = skill.icon ? iconMap[skill.icon as IconName] : null;
-                    return (
-                      <div key={index} className="flex flex-col items-center gap-2 p-3 rounded-lg border w-24">
-                        {IconComponent && <IconComponent className="h-6 w-6 text-primary" />}
-                        <span className="text-xs text-center">{skill.name}</span>
-                      </div>
-                    );
-                  })}
-                </div>
+                {isEditing ? (
+                     <div className="flex flex-col gap-4">
+                        <div className="flex gap-2">
+                           <Input 
+                                placeholder="Add a new skill"
+                                value={newSkill}
+                                onChange={(e) => setNewSkill(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()}
+                           />
+                           <Button onClick={handleAddSkill}><PlusCircle className="mr-2 h-4 w-4" /> Add</Button>
+                        </div>
+                        <div className="flex flex-wrap gap-3 justify-center">
+                          {editedUser.skills?.map((skill, index) => (
+                              <Badge key={index} variant="secondary" className="text-base py-1 pr-1">
+                                {skill.name}
+                                <button onClick={() => handleRemoveSkill(skill.name)} className="ml-2 rounded-full hover:bg-destructive/20 p-0.5">
+                                    <X className="h-3 w-3" />
+                                </button>
+                              </Badge>
+                          ))}
+                        </div>
+                    </div>
+                ) : (
+                    <div className="flex flex-wrap gap-3 justify-center">
+                      {user.skills && user.skills.length > 0 ? (
+                        user.skills.map((skill, index) => {
+                            const IconComponent = skill.icon ? iconMap[skill.icon as IconName] : null;
+                            return (
+                            <div key={index} className="flex flex-col items-center gap-2 p-3 rounded-lg border w-24">
+                                {IconComponent && <IconComponent className="h-6 w-6 text-primary" />}
+                                <span className="text-xs text-center">{skill.name}</span>
+                            </div>
+                            );
+                        })
+                      ) : (
+                          <p className="text-sm text-muted-foreground">No skills added yet.</p>
+                      )}
+                    </div>
+                )}
               </div>
             </>
-          )}
+          
 
           <Separator className="my-6" />
 
