@@ -10,8 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { sendPasswordResetEmail } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { sendPasswordResetEmailFlow } from '@/ai/flows/send-reset-email-flow';
+
 
 const forgotPasswordSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -32,28 +32,17 @@ export default function ForgotPasswordPage() {
 
   const onSubmit = async (data: ForgotPasswordFormValues) => {
     try {
-      await sendPasswordResetEmail(auth, data.email);
-      setIsSent(true);
-    } catch (error: any) {
-      let errorMessage = 'Could not send password reset email. Please try again.';
-      switch (error.code) {
-        case 'auth/user-not-found':
-          errorMessage = 'No user found with this email address.';
-          break;
-        case 'auth/invalid-email':
-          errorMessage = 'The email address is not valid.';
-          break;
-        case 'auth/configuration-not-found':
-           errorMessage = 'Firebase configuration error. Please contact support.';
-           break;
-        default:
-          errorMessage = error.message || 'An unexpected error occurred.';
-          break;
+      const result = await sendPasswordResetEmailFlow(data.email);
+      if (result.success) {
+        setIsSent(true);
+      } else {
+        throw new Error(result.error || 'An unexpected error occurred.');
       }
+    } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Failed to Send Email',
-        description: errorMessage,
+        description: error.message || 'Could not send password reset email. Please try again.',
       });
     }
   };
