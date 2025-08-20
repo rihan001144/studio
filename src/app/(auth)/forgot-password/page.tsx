@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -36,10 +37,11 @@ export default function ForgotPasswordPage() {
       await sendPasswordResetEmail(auth, data.email);
       setIsSent(true);
     } catch (error: any) {
+      console.error("Password Reset Error:", error);
       // Note: We show a success message even for "user not found" errors
       // to prevent email enumeration attacks. The user experience is the same.
-      if (error.code === 'auth/user-not-found') {
-        setIsSent(true);
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
+        setIsSent(true); // Still pretend it was successful
         return;
       }
 
