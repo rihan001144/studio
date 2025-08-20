@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
       toast({
         variant: 'destructive',
         title: 'Failed to Send Email',
-        description: 'Could not send password reset email. Please try again later.',
+        description: 'Could not send password reset email. Please check your Firebase project settings.',
       });
     }
   };
