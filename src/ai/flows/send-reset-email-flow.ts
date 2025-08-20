@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A flow for sending password reset emails.
@@ -10,7 +11,9 @@ import * as admin from 'firebase-admin';
 
 // Initialize Firebase Admin SDK if not already initialized
 if (!admin.apps.length) {
-  admin.initializeApp();
+  admin.initializeApp({
+    projectId: 'swap-connect',
+  });
 }
 
 const SendPasswordResetEmailOutputSchema = z.object({
