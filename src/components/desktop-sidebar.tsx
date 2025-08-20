@@ -10,10 +10,13 @@ import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
 import { users } from '@/lib/mock-data';
 import { CreateSwapDialog } from './create-swap-dialog';
+import { useAuth } from './auth-provider';
+import { Skeleton } from './ui/skeleton';
 
 export function DesktopSidebar() {
   const pathname = usePathname();
-  const currentUser = users[0];
+  const { user, loading } = useAuth();
+  const currentUser = users[0]; // For username link, will be replaced later
 
   const navItems = [
     { href: '/', icon: Home, label: 'Home' },
@@ -23,6 +26,31 @@ export function DesktopSidebar() {
     { href: '/notifications', icon: Bell, label: 'Notifications' },
     { href: '/profile', icon: User, label: 'Profile' },
   ];
+
+  const UserProfileLink = () => {
+    if (loading || !user) {
+      return (
+        <div className="flex items-center gap-3 p-2">
+          <Skeleton className="h-10 w-10 rounded-full" />
+          <div className='space-y-2'>
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-3 w-20" />
+          </div>
+        </div>
+      );
+    }
+    // Using mock username for now as Firebase Auth object doesn't have it by default.
+    // In a real app, you'd fetch this from your database.
+    return (
+      <Link href={`/profile`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary">
+        <UserAvatar user={{ name: user.displayName || 'User', avatarUrl: user.photoURL || '' }} />
+        <div>
+          <p className="font-semibold">{user.displayName || 'User'}</p>
+          <p className="text-sm text-muted-foreground">{user.email}</p>
+        </div>
+      </Link>
+    );
+  };
 
   return (
     <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:border-r lg:border-gray-200 lg:bg-background lg:p-4 lg:dark:border-gray-800">
@@ -67,13 +95,7 @@ export function DesktopSidebar() {
         </div>
       </div>
       <div className="mt-auto">
-         <Link href={`/users/${currentUser.username}`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary">
-          <UserAvatar user={currentUser} />
-          <div>
-            <p className="font-semibold">{currentUser.name}</p>
-            <p className="text-sm text-muted-foreground">@{currentUser.username}</p>
-          </div>
-        </Link>
+         <UserProfileLink />
       </div>
     </aside>
   );
