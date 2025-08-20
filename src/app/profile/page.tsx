@@ -87,7 +87,6 @@ export default function MyProfilePage() {
   const [userPosts, setUserPosts] = useState<SwapPost[]>([]);
   const { toast } = useToast();
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -112,7 +111,6 @@ export default function MyProfilePage() {
       const file = e.target.files[0];
       setProfilePhoto(file);
       const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
       if (editedUser) {
         setEditedUser(prev => ({ ...prev!, avatarUrl: url }));
       }
@@ -121,29 +119,31 @@ export default function MyProfilePage() {
   
   const handleEditToggle = async () => {
     if (isEditing && editedUser && authUser) {
-        let photoURL = authUser.photoURL;
-        if (profilePhoto) {
+        let finalPhotoURL = authUser.photoURL; // Start with the existing URL
+
+        if (profilePhoto) { // If a new file was selected
             try {
                 const storageRef = ref(storage, `profile_photos/${authUser.uid}`);
                 await uploadBytes(storageRef, profilePhoto);
-                photoURL = await getDownloadURL(storageRef);
+                finalPhotoURL = await getDownloadURL(storageRef); // Get the new URL
             } catch (error) {
                 toast({
                     variant: 'destructive',
                     title: 'Upload Failed',
                     description: 'Could not upload your new profile photo.',
                 });
-                return;
+                return; // Stop if upload fails
             }
         }
 
         try {
             await updateProfile(authUser, {
                 displayName: editedUser.name,
-                photoURL: photoURL,
+                photoURL: finalPhotoURL, // Use the final URL (either old or new)
             });
 
-            const updatedUser = { ...editedUser, avatarUrl: photoURL || editedUser.avatarUrl };
+            // Update local state with the saved data
+            const updatedUser = { ...editedUser, avatarUrl: finalPhotoURL || editedUser.avatarUrl };
             setCurrentUser(updatedUser);
             
             const updatedPosts = userPosts.map(post => ({
@@ -156,6 +156,7 @@ export default function MyProfilePage() {
                 title: 'Profile Updated!',
                 description: 'Your changes have been saved successfully.',
             });
+            setProfilePhoto(null); // Clear the selected file after saving
         } catch (error) {
              toast({
                 variant: 'destructive',
@@ -169,7 +170,6 @@ export default function MyProfilePage() {
 
   const handleCancel = () => {
       setEditedUser(currentUser);
-      setPreviewUrl(null);
       setProfilePhoto(null);
       setIsEditing(false);
   }
