@@ -39,17 +39,28 @@ export default function ForgotPasswordPage() {
       setIsSent(true);
     } catch (error: any) {
       console.error("Password Reset Error:", error);
-      // Note: We show a success message even for "user not found" errors
-      // to prevent email enumeration attacks. The user experience is the same.
-      if (error instanceof FirebaseError && (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email')) {
-        setIsSent(true); // Still pretend it was successful
-        return;
+      
+      let errorMessage = 'Could not send password reset email. Please check your Firebase project settings or API key restrictions.';
+      if (error instanceof FirebaseError) {
+        // Provide more specific feedback for common errors
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
+          // To prevent email enumeration, we don't reveal if the user exists.
+          // We show a success message as if the email was sent.
+          setIsSent(true); 
+          return;
+        }
+        if (error.code === 'auth/missing-continue-uri') {
+            errorMessage = 'Configuration error: The continue URL is missing in the request.';
+        }
+        if (error.code.includes('api-key')) {
+             errorMessage = 'API Key error. Please ensure your domain is authorized in the Google Cloud Console for your Firebase API key.';
+        }
       }
 
       toast({
         variant: 'destructive',
         title: 'Failed to Send Email',
-        description: 'Could not send password reset email. Please check your Firebase project settings or API key restrictions.',
+        description: errorMessage,
       });
     }
   };
