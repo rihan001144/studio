@@ -25,6 +25,7 @@ import {
   X,
   PlusCircle,
   Trash2,
+  LogOut,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -35,7 +36,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/auth-provider';
 import { Skeleton } from '@/components/ui/skeleton';
-import { updateProfile } from 'firebase/auth';
+import { updateProfile, signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
+
 
 type IconName = keyof typeof LucideIcons;
 
@@ -83,6 +87,7 @@ export default function MyProfilePage() {
   const [newSkill, setNewSkill] = useState('');
   const [userPosts, setUserPosts] = useState<SwapPost[]>([]);
   const { toast } = useToast();
+  const router = useRouter();
   
   useEffect(() => {
     if (authUser) {
@@ -157,6 +162,23 @@ export default function MyProfilePage() {
         setEditedUser(prev => ({...prev!, skills: updatedSkills}));
     }
   }
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
+      });
+      router.push('/login');
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Logout Failed',
+        description: 'Could not log you out. Please try again.',
+      });
+    }
+  };
 
   if (loading || !currentUser || !editedUser) {
     return (
@@ -234,6 +256,11 @@ export default function MyProfilePage() {
                  </Button>
              )}
           </div>
+           <div className="mt-2">
+                <Button size="lg" variant="destructive" className="w-full" onClick={handleLogout}>
+                    <LogOut className="mr-2 h-5 w-5" /> Logout
+                </Button>
+            </div>
           
           <div className="mt-6 flex flex-wrap gap-2 justify-center">
             <AchievementBadge user={currentUser} />

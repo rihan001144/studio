@@ -2,8 +2,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Home, Compass, MessageSquare, Bell, User, Repeat, PlusCircle } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Home, Compass, MessageSquare, Bell, User, Repeat, PlusCircle, LogOut } from 'lucide-react';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -12,10 +14,13 @@ import { users } from '@/lib/mock-data';
 import { CreateSwapDialog } from './create-swap-dialog';
 import { useAuth } from './auth-provider';
 import { Skeleton } from './ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 export function DesktopSidebar() {
   const pathname = usePathname();
   const { user, loading } = useAuth();
+  const { toast } = useToast();
+  const router = useRouter();
   const currentUser = users[0]; // For username link, will be replaced later
 
   const navItems = [
@@ -26,6 +31,23 @@ export function DesktopSidebar() {
     { href: '/notifications', icon: Bell, label: 'Notifications' },
     { href: '/profile', icon: User, label: 'Profile' },
   ];
+
+   const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
+      });
+      router.push('/login');
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Logout Failed',
+        description: 'Could not log you out. Please try again.',
+      });
+    }
+  };
 
   const UserProfileLink = () => {
     if (loading || !user) {
@@ -42,13 +64,19 @@ export function DesktopSidebar() {
     // Using mock username for now as Firebase Auth object doesn't have it by default.
     // In a real app, you'd fetch this from your database.
     return (
-      <Link href={`/profile`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary">
-        <UserAvatar user={{ name: user.displayName || 'User', avatarUrl: user.photoURL || '' }} />
-        <div>
-          <p className="font-semibold">{user.displayName || 'User'}</p>
-          <p className="text-sm text-muted-foreground">{user.email}</p>
-        </div>
-      </Link>
+      <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary">
+        <Link href={`/profile`} className="flex-1 flex items-center gap-3">
+            <UserAvatar user={{ name: user.displayName || 'User', avatarUrl: user.photoURL || '' }} />
+            <div>
+            <p className="font-semibold">{user.displayName || 'User'}</p>
+            <p className="text-sm text-muted-foreground">{user.email}</p>
+            </div>
+        </Link>
+         <Button variant="ghost" size="icon" onClick={handleLogout} className="h-8 w-8">
+            <LogOut className="h-4 w-4" />
+            <span className="sr-only">Logout</span>
+          </Button>
+      </div>
     );
   };
 
