@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -5,18 +6,20 @@ import { usePathname } from 'next/navigation';
 import { Home, Compass, Repeat, MessageSquare, User, PlusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CreateSwapDialog } from './create-swap-dialog';
-
-const navItems = [
-  { href: '/', icon: Home },
-  { href: '/explore', icon: Compass },
-  { href: '/swaps', icon: Repeat },
-  { href: '/messages', icon: MessageSquare },
-  { href: `/profile`, icon: User },
-];
+import { users } from '@/lib/mock-data';
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const currentUser = users[0];
   const isChatPage = /^\/messages\/.+$/.test(pathname);
+  
+  const navItems = [
+    { href: '/', icon: Home },
+    { href: '/explore', icon: Compass },
+    { href: '/swaps', icon: Repeat },
+    { href: '/messages', icon: MessageSquare },
+    { href: `/profile`, icon: User },
+  ];
 
   if (isChatPage) {
     return null;

@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Comment, SwapPost } from '@/lib/types';
@@ -60,11 +61,11 @@ export function SwapPostCard({ post }: SwapPostProps) {
     <Card className="w-full">
       <CardHeader>
         <div className="flex items-center gap-3">
-          <Link href={`/${post.user.username}`}>
+          <Link href={`/users/${post.user.username}`}>
             <UserAvatar user={post.user} />
           </Link>
           <div>
-            <Link href={`/${post.user.username}`} className="font-semibold hover:underline">{post.user.name}</Link>
+            <Link href={`/users/${post.user.username}`} className="font-semibold hover:underline">{post.user.name}</Link>
             <p className="text-sm text-muted-foreground">@{post.user.username} &middot; {post.createdAt}</p>
           </div>
         </div>
@@ -95,7 +96,7 @@ export function SwapPostCard({ post }: SwapPostProps) {
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                        <p>
-                        <Link href={`/${comment.user.username}`} className="font-semibold hover:underline">{comment.user.name}</Link>
+                        <Link href={`/users/${comment.user.username}`} className="font-semibold hover:underline">{comment.user.name}</Link>
                         <span className="text-xs text-muted-foreground ml-2">{comment.createdAt}</span>
                       </p>
                       {comment.user.id === currentUser.id && (
