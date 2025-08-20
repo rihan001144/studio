@@ -29,7 +29,7 @@ type IconName = keyof typeof LucideIcons;
 
 const iconMap: Record<string, React.ElementType> = LucideIcons;
 
-const InfoBlock = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: string }) => (
+const InfoBlock = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: string | number }) => (
   <div className="flex items-center text-sm">
     <Icon className="h-4 w-4 mr-2 text-muted-foreground" />
     <span className="font-semibold">{label}:</span>
@@ -91,13 +91,22 @@ export default function UserProfilePage({ params }: { params: { username: string
             <h1 className="text-3xl font-bold font-headline mt-4">{user.name}</h1>
             <p className="text-muted-foreground">@{user.username}</p>
             
-            {user.rating && (
-              <div className="flex items-center gap-1 mt-2">
-                <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
-                <span className="font-bold">{user.rating.toFixed(1)}</span>
-                {user.reviewCount && <span className="text-muted-foreground">({user.reviewCount} reviews)</span>}
-              </div>
-            )}
+            <div className="flex items-center gap-4 mt-2">
+                {user.rating && (
+                  <div className="flex items-center gap-1">
+                    <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
+                    <span className="font-bold">{user.rating.toFixed(1)}</span>
+                    {user.reviewCount && <span className="text-muted-foreground">({user.reviewCount} reviews)</span>}
+                  </div>
+                )}
+                {user.swapCount !== undefined && (
+                     <div className="flex items-center gap-1">
+                        <Repeat className="h-5 w-5 text-primary" />
+                        <span className="font-bold">{user.swapCount}</span>
+                        <span className="text-muted-foreground">swaps</span>
+                    </div>
+                )}
+            </div>
           </div>
 
           <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">

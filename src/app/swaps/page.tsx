@@ -9,48 +9,59 @@ import { users as initialUsers } from '@/lib/mock-data';
 import type { User } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-type SwapRequestProps = {
-  request: { user: User; wants: string; offers: string };
-  type: 'incoming' | 'outgoing';
-  onAccept: (user: User) => void;
-  onDecline: (user: User) => void;
-  onCancel: (user: User) => void;
+type Swap = { user: User; wants: string; offers: string };
+
+type SwapCardProps = {
+  swap: Swap;
+  type: 'incoming' | 'outgoing' | 'in-progress' | 'completed';
+  onAccept?: (user: User) => void;
+  onDecline?: (user: User) => void;
+  onCancel?: (user: User) => void;
+  onComplete?: (user: User) => void;
 };
 
-const SwapRequest = ({ request, type, onAccept, onDecline, onCancel }: SwapRequestProps) => (
+const SwapCard = ({ swap, type, onAccept, onDecline, onCancel, onComplete }: SwapCardProps) => (
   <Card>
     <CardHeader className="flex flex-row items-center gap-3 space-y-0 p-4">
-       <UserAvatar user={request.user} />
+       <UserAvatar user={swap.user} />
         <div>
-          <p className="font-semibold">{request.user.name}</p>
-          <p className="text-sm text-muted-foreground">@{request.user.username}</p>
+          <p className="font-semibold">{swap.user.name}</p>
+          <p className="text-sm text-muted-foreground">@{swap.user.username}</p>
         </div>
     </CardHeader>
     <CardContent className="p-4 space-y-3">
         <div>
-            <h4 className="text-sm font-semibold text-muted-foreground">Wants</h4>
-            <p className="text-sm">{request.wants}</p>
+            <h4 className="text-sm font-semibold text-muted-foreground">{type === 'outgoing' ? 'You Want' : 'Wants'}</h4>
+            <p className="text-sm">{swap.wants}</p>
         </div>
          <div>
-            <h4 className="text-sm font-semibold text-muted-foreground">Offers</h4>
-            <p className="text-sm">{request.offers}</p>
+            <h4 className="text-sm font-semibold text-muted-foreground">{type === 'outgoing' ? 'You Offer' : 'Offers'}</h4>
+            <p className="text-sm">{swap.offers}</p>
         </div>
     </CardContent>
     <CardContent className="p-4 pt-0">
-        {type === 'incoming' && (
-        <div className="flex gap-2">
-            <Button size="sm" className="flex-1" variant="outline" onClick={() => onDecline(request.user)}>
-            Decline
-            </Button>
-            <Button size="sm" className="flex-1" onClick={() => onAccept(request.user)}>
-            Accept
-            </Button>
-        </div>
+        {type === 'incoming' && onAccept && onDecline && (
+            <div className="flex gap-2">
+                <Button size="sm" className="flex-1" variant="outline" onClick={() => onDecline(swap.user)}>
+                Decline
+                </Button>
+                <Button size="sm" className="flex-1" onClick={() => onAccept(swap.user)}>
+                Accept
+                </Button>
+            </div>
         )}
-        {type === 'outgoing' && (
-        <Button size="sm" className="w-full" variant="outline" onClick={() => onCancel(request.user)}>
-            Cancel Request
-        </Button>
+        {type === 'outgoing' && onCancel && (
+            <Button size="sm" className="w-full" variant="outline" onClick={() => onCancel(swap.user)}>
+                Cancel Request
+            </Button>
+        )}
+        {type === 'in-progress' && onComplete && (
+             <Button size="sm" className="w-full" onClick={() => onComplete(swap.user)}>
+                Mark as Complete
+            </Button>
+        )}
+        {type === 'completed' && (
+             <p className="text-sm text-center text-green-600 font-semibold">Swap Completed Successfully!</p>
         )}
     </CardContent>
   </Card>
@@ -59,28 +70,35 @@ const SwapRequest = ({ request, type, onAccept, onDecline, onCancel }: SwapReque
 export default function SwapsPage() {
   const { toast } = useToast();
   
-  const [incomingRequests, setIncomingRequests] = useState([
+  const [incomingRequests, setIncomingRequests] = useState<Swap[]>([
     { user: initialUsers[1], wants: 'A cool new logo for my freelance business.', offers: 'I can build you a professional portfolio website with Next.js and Tailwind CSS.' },
     { user: initialUsers[3], wants: 'Help setting up my new podcast audio equipment.', offers: 'I will write compelling copy for your landing page that converts.' },
   ]);
 
-  const [outgoingRequests, setOutgoingRequests] = useState([
+  const [outgoingRequests, setOutgoingRequests] = useState<Swap[]>([
     { user: initialUsers[2], wants: 'Product photos for my new e-commerce store.', offers: 'I will design your brand identity, including logo and color palette.' },
   ]);
+  
+  const [inProgressSwaps, setInProgressSwaps] = useState<Swap[]>([]);
+  const [completedSwaps, setCompletedSwaps] = useState<Swap[]>([]);
 
   const handleAccept = (user: User) => {
-    // Add user to local storage for messages page
-    const acceptedSwaps: User[] = JSON.parse(localStorage.getItem('acceptedSwaps') || '[]');
-    const isAlreadyAdded = acceptedSwaps.some((u: User) => u.id === user.id);
-    if (!isAlreadyAdded) {
-      localStorage.setItem('acceptedSwaps', JSON.stringify([...acceptedSwaps, user]));
+    const requestToMove = incomingRequests.find(req => req.user.id === user.id);
+    if (requestToMove) {
+      setInProgressSwaps(prev => [...prev, requestToMove]);
+      setIncomingRequests(requests => requests.filter(req => req.user.id !== user.id));
+      
+      const acceptedSwaps: User[] = JSON.parse(localStorage.getItem('acceptedSwaps') || '[]');
+      const isAlreadyAdded = acceptedSwaps.some((u: User) => u.id === user.id);
+      if (!isAlreadyAdded) {
+        localStorage.setItem('acceptedSwaps', JSON.stringify([...acceptedSwaps, user]));
+      }
+
+      toast({
+        title: 'Swap Accepted!',
+        description: `You can now message ${user.name}. The swap has been moved to 'In Progress'.`,
+      });
     }
-    
-    setIncomingRequests(requests => requests.filter(req => req.user.id !== user.id));
-    toast({
-      title: 'Swap Accepted!',
-      description: `You can now message ${user.name}.`,
-    });
   };
 
   const handleDecline = (user: User) => {
@@ -100,28 +118,45 @@ export default function SwapsPage() {
     });
   };
 
+  const handleComplete = (user: User) => {
+    const swapToComplete = inProgressSwaps.find(s => s.user.id === user.id);
+    if(swapToComplete) {
+        setCompletedSwaps(prev => [...prev, swapToComplete]);
+        setInProgressSwaps(swaps => swaps.filter(s => s.user.id !== user.id));
+
+        // Here you would typically update the backend. 
+        // For now, we'll just show a toast.
+        toast({
+            title: 'Swap Completed!',
+            description: `Your swap with ${user.name} is now marked as complete. Your swap count will be updated.`
+        });
+    }
+  };
+
+
   return (
     <div className="container mx-auto max-w-2xl p-0 md:p-4">
       <header className="p-4 border-b">
         <h1 className="text-2xl font-bold font-headline">Swap Requests</h1>
       </header>
       <Tabs defaultValue="incoming" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 rounded-none border-b">
+        <TabsList className="grid w-full grid-cols-4 rounded-none border-b">
           <TabsTrigger value="incoming">Incoming</TabsTrigger>
           <TabsTrigger value="outgoing">Outgoing</TabsTrigger>
+          <TabsTrigger value="in-progress">In Progress</TabsTrigger>
           <TabsTrigger value="completed">Completed</TabsTrigger>
         </TabsList>
+
         <TabsContent value="incoming" className="p-4">
           <div className="space-y-4">
             {incomingRequests.length > 0 ? (
               incomingRequests.map(req => (
-                <SwapRequest
+                <SwapCard
                   key={req.user.id}
-                  request={req}
+                  swap={req}
                   type="incoming"
                   onAccept={handleAccept}
                   onDecline={handleDecline}
-                  onCancel={handleCancel}
                 />
               ))
             ) : (
@@ -129,16 +164,15 @@ export default function SwapsPage() {
             )}
           </div>
         </TabsContent>
+
         <TabsContent value="outgoing" className="p-4">
           <div className="space-y-4">
             {outgoingRequests.length > 0 ? (
                outgoingRequests.map(req => (
-                <SwapRequest
+                <SwapCard
                   key={req.user.id}
-                  request={req}
+                  swap={req}
                   type="outgoing"
-                  onAccept={handleAccept}
-                  onDecline={handleDecline}
                   onCancel={handleCancel}
                 />
               ))
@@ -147,8 +181,38 @@ export default function SwapsPage() {
             )}
           </div>
         </TabsContent>
+
+        <TabsContent value="in-progress" className="p-4">
+          <div className="space-y-4">
+            {inProgressSwaps.length > 0 ? (
+              inProgressSwaps.map(swap => (
+                <SwapCard
+                  key={swap.user.id}
+                  swap={swap}
+                  type="in-progress"
+                  onComplete={handleComplete}
+                />
+              ))
+            ) : (
+              <p className="text-muted-foreground text-center py-8">No swaps are currently in progress.</p>
+            )}
+          </div>
+        </TabsContent>
+
         <TabsContent value="completed" className="p-4">
-          <p className="text-muted-foreground text-center py-8">No completed swaps yet.</p>
+           <div className="space-y-4">
+            {completedSwaps.length > 0 ? (
+              completedSwaps.map(swap => (
+                <SwapCard
+                  key={swap.user.id}
+                  swap={swap}
+                  type="completed"
+                />
+              ))
+            ) : (
+              <p className="text-muted-foreground text-center py-8">No completed swaps yet.</p>
+            )}
+          </div>
         </TabsContent>
       </Tabs>
     </div>
