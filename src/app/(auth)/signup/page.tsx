@@ -54,7 +54,7 @@ export default function SignupPage() {
 
       toast({
         title: 'Account Created!',
-        description: 'Welcome to Swap Connect.',
+        description: 'Welcome to Swaporiaa.',
       });
       router.push('/');
     } catch (error: any) {
@@ -161,8 +161,8 @@ export default function SignupPage() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full text-lg h-12" disabled={form.state.isSubmitting}>
-              {form.state.isSubmitting ? 'Creating Account...' : 'Create an account'}
+            <Button type="submit" className="w-full text-lg h-12" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? 'Creating Account...' : 'Create an account'}
             </Button>
           </form>
         </Form>
