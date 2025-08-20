@@ -25,20 +25,17 @@ import {
   X,
   PlusCircle,
   Trash2,
-  Image as ImageIcon,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { User as MockUser, SwapPost } from '@/lib/types';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/auth-provider';
 import { Skeleton } from '@/components/ui/skeleton';
 import { updateProfile } from 'firebase/auth';
-import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -87,11 +84,6 @@ export default function MyProfilePage() {
   const [userPosts, setUserPosts] = useState<SwapPost[]>([]);
   const { toast } = useToast();
   
-  const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-
   useEffect(() => {
     if (authUser) {
       const userProfile = {
@@ -112,25 +104,15 @@ export default function MyProfilePage() {
   const handleEditToggle = async () => {
     if (isEditing && editedUser && authUser) {
         try {
-            let photoURL = authUser.photoURL;
-
-            if (profileImageFile) {
-                const storageRef = ref(storage, `profile_photos/${authUser.uid}`);
-                await uploadBytes(storageRef, profileImageFile);
-                photoURL = await getDownloadURL(storageRef);
-            }
-
             await updateProfile(authUser, {
                 displayName: editedUser.name,
-                photoURL: photoURL,
             });
 
-            const finalUser = { ...editedUser, avatarUrl: photoURL || editedUser.avatarUrl };
-            setCurrentUser(finalUser);
+            setCurrentUser(editedUser);
             
             const updatedPosts = userPosts.map(post => ({
                 ...post,
-                user: finalUser
+                user: editedUser
             }));
             setUserPosts(updatedPosts);
     
@@ -138,8 +120,6 @@ export default function MyProfilePage() {
                 title: 'Profile Updated!',
                 description: 'Your changes have been saved successfully.',
             });
-            setProfileImageFile(null);
-            setPreviewUrl(null);
         } catch (error) {
              toast({
                 variant: 'destructive',
@@ -154,8 +134,6 @@ export default function MyProfilePage() {
   const handleCancel = () => {
       setEditedUser(currentUser);
       setIsEditing(false);
-      setProfileImageFile(null);
-      setPreviewUrl(null);
   }
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -164,14 +142,6 @@ export default function MyProfilePage() {
         setEditedUser(prev => ({ ...prev!, [name]: value }));
       }
   }
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setProfileImageFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-    }
-  };
 
   const handleAddSkill = () => {
     if (newSkill.trim() && editedUser && !editedUser.skills?.some(s => s.name.toLowerCase() === newSkill.trim().toLowerCase())) {
@@ -202,37 +172,15 @@ export default function MyProfilePage() {
     );
   }
 
-  const displayUser = {
-      ...currentUser,
-      avatarUrl: previewUrl || currentUser.avatarUrl,
-  };
-
+  const displayUser = isEditing ? editedUser : currentUser;
 
   return (
     <div className="container mx-auto max-w-2xl p-4">
       <Card className="overflow-hidden">
         <CardContent className="p-6">
           <div className="flex flex-col items-center text-center">
-            <div className="relative">
-              {isEditing ? (
-                  <button type="button" className="relative group" onClick={() => fileInputRef.current?.click()}>
-                    <UserAvatar user={displayUser} className="h-28 w-28 border-4 border-background shadow-md" />
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                      <ImageIcon className="h-8 w-8" />
-                    </div>
-                     <Input
-                        type="file"
-                        className="hidden"
-                        ref={fileInputRef}
-                        onChange={handleFileChange}
-                        accept="image/*"
-                      />
-                  </button>
-              ) : (
-                <UserAvatar user={currentUser} className="h-28 w-28 border-4 border-background shadow-md" />
-              )}
-            </div>
-
+            <UserAvatar user={displayUser} className="h-28 w-28 border-4 border-background shadow-md text-4xl" />
+            
             {isEditing ? (
                  <Input 
                     name="name"
