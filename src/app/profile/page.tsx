@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { SwapPostCard } from '@/components/swap-post';
-import { posts, users } from '@/lib/mock-data';
+import { posts as initialPosts, users } from '@/lib/mock-data';
 import * as LucideIcons from 'lucide-react';
 import {
   MessageSquare,
@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import type { User as MockUser } from '@/lib/types';
+import type { User as MockUser, SwapPost } from '@/lib/types';
 import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -76,67 +76,77 @@ const AchievementBadge = ({ user }: { user: MockUser }) => {
 
 export default function MyProfilePage() {
   const { user: authUser, loading } = useAuth();
-  // We'll continue to use mock data for posts, and some profile details not in authUser
-  const [mockUser, setMockUser] = useState(users[0]); 
+  const [currentUser, setCurrentUser] = useState<MockUser | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [editedUser, setEditedUser] = useState(mockUser);
+  const [editedUser, setEditedUser] = useState<MockUser | null>(null);
   const [newSkill, setNewSkill] = useState('');
+  const [userPosts, setUserPosts] = useState<SwapPost[]>([]);
   const { toast } = useToast();
   
-  // Update state when authUser is loaded
   useEffect(() => {
     if (authUser) {
-      const updatedUser = {
-        ...users[0], // Start with base mock data
+      const userProfile = {
+        ...users[0], 
         name: authUser.displayName || 'New User',
         avatarUrl: authUser.photoURL || '',
       };
-      setMockUser(updatedUser);
-      setEditedUser(updatedUser);
+      setCurrentUser(userProfile);
+      setEditedUser(userProfile);
+      
+      const postsForUser = initialPosts.map(post => 
+        post.user.id === userProfile.id ? { ...post, user: userProfile } : post
+      ).filter(p => p.user.id === userProfile.id);
+      setUserPosts(postsForUser);
     }
   }, [authUser]);
 
-  const userPosts = posts.filter(p => p.user.id === mockUser.id);
-  
   const handleEditToggle = () => {
-    if (isEditing) {
-        // Here you would typically save to a database.
-        // For now, we just update the local state.
-        setMockUser(editedUser);
+    if (isEditing && editedUser) {
+        setCurrentUser(editedUser);
+        
+        // Update the user information in the posts as well
+        const updatedPosts = userPosts.map(post => ({
+            ...post,
+            user: editedUser
+        }));
+        setUserPosts(updatedPosts);
+
         toast({
             title: 'Profile Updated!',
             description: 'Your changes have been saved successfully.',
         });
-        // In a real app, you would also update Firebase profile
-        // updateProfile(auth.currentUser, { displayName: editedUser.name, photoURL: ... })
     }
     setIsEditing(!isEditing);
   };
 
   const handleCancel = () => {
-      setEditedUser(mockUser);
+      setEditedUser(currentUser);
       setIsEditing(false);
   }
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const { name, value } = e.target;
-      setEditedUser(prev => ({ ...prev, [name]: value }));
+      if (editedUser) {
+        setEditedUser(prev => ({ ...prev!, [name]: value }));
+      }
   }
 
   const handleAddSkill = () => {
-    if (newSkill.trim() && !editedUser.skills?.some(s => s.name.toLowerCase() === newSkill.trim().toLowerCase())) {
+    if (newSkill.trim() && editedUser && !editedUser.skills?.some(s => s.name.toLowerCase() === newSkill.trim().toLowerCase())) {
         const updatedSkills = [...(editedUser.skills || []), { name: newSkill.trim() }];
-        setEditedUser(prev => ({...prev, skills: updatedSkills}));
+        setEditedUser(prev => ({...prev!, skills: updatedSkills}));
         setNewSkill('');
     }
   }
 
   const handleRemoveSkill = (skillName: string) => {
-    const updatedSkills = editedUser.skills?.filter(s => s.name !== skillName);
-    setEditedUser(prev => ({...prev, skills: updatedSkills}));
+    if (editedUser) {
+        const updatedSkills = editedUser.skills?.filter(s => s.name !== skillName);
+        setEditedUser(prev => ({...prev!, skills: updatedSkills}));
+    }
   }
 
-  if (loading) {
+  if (loading || !currentUser || !editedUser) {
     return (
         <div className="container mx-auto max-w-2xl p-4">
             <Card>
@@ -155,7 +165,7 @@ export default function MyProfilePage() {
       <Card className="overflow-hidden">
         <CardContent className="p-6">
           <div className="flex flex-col items-center text-center">
-            <UserAvatar user={mockUser} className="h-28 w-28 border-4 border-background shadow-md" />
+            <UserAvatar user={currentUser} className="h-28 w-28 border-4 border-background shadow-md" />
             {isEditing ? (
                  <Input 
                     name="name"
@@ -164,7 +174,7 @@ export default function MyProfilePage() {
                     onChange={handleInputChange}
                 />
             ) : (
-                <h1 className="text-3xl font-bold font-headline mt-4">{mockUser.name}</h1>
+                <h1 className="text-3xl font-bold font-headline mt-4">{currentUser.name}</h1>
             )}
              {isEditing ? (
                 <div className='flex items-center mt-1'>
@@ -177,21 +187,21 @@ export default function MyProfilePage() {
                     />
                 </div>
             ) : (
-                <p className="text-muted-foreground">@{mockUser.username}</p>
+                <p className="text-muted-foreground">@{currentUser.username}</p>
             )}
             
             <div className="flex items-center gap-4 mt-2">
-                {mockUser.rating && (
+                {currentUser.rating && (
                   <div className="flex items-center gap-1">
                     <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
-                    <span className="font-bold">{mockUser.rating.toFixed(1)}</span>
-                    {mockUser.reviewCount && <span className="text-muted-foreground">({mockUser.reviewCount} reviews)</span>}
+                    <span className="font-bold">{currentUser.rating.toFixed(1)}</span>
+                    {currentUser.reviewCount && <span className="text-muted-foreground">({currentUser.reviewCount} reviews)</span>}
                   </div>
                 )}
-                 {mockUser.swapCount !== undefined && (
+                 {currentUser.swapCount !== undefined && (
                      <div className="flex items-center gap-1">
                         <Repeat className="h-5 w-5 text-primary" />
-                        <span className="font-bold">{mockUser.swapCount}</span>
+                        <span className="font-bold">{currentUser.swapCount}</span>
                         <span className="text-muted-foreground">swaps</span>
                     </div>
                 )}
@@ -211,7 +221,7 @@ export default function MyProfilePage() {
           </div>
           
           <div className="mt-6 flex flex-wrap gap-2 justify-center">
-            <AchievementBadge user={mockUser} />
+            <AchievementBadge user={currentUser} />
           </div>
           
            <>
@@ -242,8 +252,8 @@ export default function MyProfilePage() {
                     </div>
                 ) : (
                     <div className="flex flex-wrap gap-3 justify-center">
-                      {mockUser.skills && mockUser.skills.length > 0 ? (
-                        mockUser.skills.map((skill, index) => {
+                      {currentUser.skills && currentUser.skills.length > 0 ? (
+                        currentUser.skills.map((skill, index) => {
                             const IconComponent = skill.icon ? iconMap[skill.icon as IconName] : null;
                             return (
                             <div key={index} className="flex flex-col items-center gap-2 p-3 rounded-lg border w-24">
@@ -276,14 +286,14 @@ export default function MyProfilePage() {
                     />
                 </div>
             ) : (
-                mockUser.location && <InfoBlock icon={MapPin} label="Location" value={mockUser.location} />
+                currentUser.location && <InfoBlock icon={MapPin} label="Location" value={currentUser.location} />
             )}
-            {mockUser.memberSince && <InfoBlock icon={Calendar} label="Member Since" value={mockUser.memberSince} />}
-            {mockUser.avgResponseTime && <InfoBlock icon={Clock} label="Avg. Response" value={mockUser.avgResponseTime} />}
-            {mockUser.lastDelivery && <InfoBlock icon={PackageCheck} label="Last Swap" value={mockUser.lastDelivery} />}
+            {currentUser.memberSince && <InfoBlock icon={Calendar} label="Member Since" value={currentUser.memberSince} />}
+            {currentUser.avgResponseTime && <InfoBlock icon={Clock} label="Avg. Response" value={currentUser.avgResponseTime} />}
+            {currentUser.lastDelivery && <InfoBlock icon={PackageCheck} label="Last Swap" value={currentUser.lastDelivery} />}
           </div>
           
-           {mockUser.about && (
+           {currentUser.about && (
             <>
               <Separator className="my-6" />
               <div>
@@ -298,7 +308,7 @@ export default function MyProfilePage() {
                     />
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        {mockUser.about}
+                        {currentUser.about}
                     </p>
                 )}
               </div>
