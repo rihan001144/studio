@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { UserAvatar } from '@/components/user-avatar';
@@ -94,7 +95,6 @@ export default function MyProfilePage() {
       const userProfile = {
         ...users[0], 
         name: authUser.displayName || 'New User',
-        avatarUrl: authUser.photoURL || '',
       };
       setCurrentUser(userProfile);
       setEditedUser(userProfile);
@@ -199,7 +199,17 @@ export default function MyProfilePage() {
   return (
     <div className="container mx-auto max-w-2xl p-4">
       <Card className="overflow-hidden">
-        <CardContent className="p-6">
+        <CardContent className="p-6 relative">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="absolute top-4 right-4 text-primary hover:text-primary"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-5 w-5" />
+            <span className="sr-only">Logout</span>
+          </Button>
+
           <div className="flex flex-col items-center text-center">
             <UserAvatar user={displayUser} className="h-28 w-28 border-4 border-background shadow-md text-4xl" />
             
@@ -256,11 +266,6 @@ export default function MyProfilePage() {
                  </Button>
              )}
           </div>
-           <div className="mt-2">
-                <Button size="lg" variant="destructive" className="w-full" onClick={handleLogout}>
-                    <LogOut className="mr-2 h-5 w-5" /> Logout
-                </Button>
-            </div>
           
           <div className="mt-6 flex flex-wrap gap-2 justify-center">
             <AchievementBadge user={currentUser} />

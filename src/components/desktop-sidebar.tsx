@@ -66,13 +66,13 @@ export function DesktopSidebar() {
     return (
       <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary">
         <Link href={`/profile`} className="flex-1 flex items-center gap-3">
-            <UserAvatar user={{ name: user.displayName || 'User', avatarUrl: user.photoURL || '' }} />
+            <UserAvatar user={{ name: user.displayName || 'User' }} />
             <div>
             <p className="font-semibold">{user.displayName || 'User'}</p>
             <p className="text-sm text-muted-foreground">{user.email}</p>
             </div>
         </Link>
-         <Button variant="ghost" size="icon" onClick={handleLogout} className="h-8 w-8">
+         <Button variant="ghost" size="icon" onClick={handleLogout} className="h-8 w-8 text-primary hover:text-primary">
             <LogOut className="h-4 w-4" />
             <span className="sr-only">Logout</span>
           </Button>
