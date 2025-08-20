@@ -1,11 +1,10 @@
 
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
-import { getAuth, Auth, GoogleAuthProvider } from "firebase/auth";
+import { getAuth, Auth, GoogleAuthProvider, FacebookAuthProvider } from "firebase/auth";
 import { getStorage, FirebaseStorage } from "firebase/storage";
 
 // Your web app's Firebase configuration
-// This is now being loaded from environment variables for better security
 const firebaseConfig = {
   apiKey: "AIzaSyAl38zz4lN17X7k6iIUVqmWevwDZBkmBqQ",
   authDomain: "swap-connect.firebaseapp.com",
@@ -26,6 +25,7 @@ if (!getApps().length) {
 const auth: Auth = getAuth(app);
 const storage: FirebaseStorage = getStorage(app);
 const googleProvider = new GoogleAuthProvider();
+const facebookProvider = new FacebookAuthProvider();
 
 
-export { app, auth, storage, googleProvider };
+export { app, auth, storage, googleProvider, facebookProvider };
