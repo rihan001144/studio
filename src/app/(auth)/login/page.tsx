@@ -27,15 +27,7 @@ export default function LoginPage() {
     } catch (error: any) {
        let description = `Could not sign in with ${providerName}. Please try again.`;
       if (error instanceof FirebaseError) {
-        if (error.code === 'auth/popup-closed-by-user') {
-            description = 'Sign-in process was cancelled.';
-        } else if (error.code === 'auth/account-exists-with-different-credential') {
-            description = 'An account already exists with the same email address but different sign-in credentials.';
-        } else if (error.code === 'auth/operation-not-allowed') {
-            description = 'Sign-in method is not enabled in Firebase. Please contact support.';
-        } else if (error.code === 'auth/cancelled-popup-request' || error.code === 'auth/popup-blocked') {
-            description = 'Sign-in popup was blocked by the browser. Please allow popups and try again.';
-        }
+        description = `Error: ${error.message} (Code: ${error.code})`;
       }
       toast({
         variant: 'destructive',

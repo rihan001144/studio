@@ -28,13 +28,7 @@ export default function SignupPage() {
     } catch (error: any) {
       let description = `Could not sign up with ${providerName}. Please try again.`;
       if (error instanceof FirebaseError) {
-        if (error.code === 'auth/popup-closed-by-user') {
-            description = 'Sign-up process was cancelled.';
-        } else if (error.code === 'auth/account-exists-with-different-credential') {
-            description = 'An account already exists with the same email address. Please login instead.';
-        } else if (error.code === 'auth/operation-not-allowed') {
-            description = 'Sign-up method is not enabled in Firebase. Please contact support.';
-        }
+        description = `Error: ${error.message} (Code: ${error.code})`;
       }
       toast({
         variant: 'destructive',
