@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { FirebaseError } from 'firebase/app';
 
 export default function SignupPage() {

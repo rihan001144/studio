@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase';
 import { FirebaseError } from 'firebase/app';
-import { useState } from 'react';
+import React, { useState } from 'react';
 
 export default function LoginPage() {
   const router = useRouter();
