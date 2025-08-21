@@ -55,7 +55,7 @@ export default function SignupPage() {
       <CardContent className="grid gap-4">
          <Button variant="outline" className="w-full text-base h-11" onClick={() => handleSocialSignIn(googleProvider, 'Google')} disabled={isSubmitting}>
              <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 23.4 172.9 62.3l-66.5 64.6C305.5 102.7 274.9 88 248 88c-73.2 0-133.1 59.9-133.1 133.1s59.9 133.1 133.1 133.1c76.1 0 124.3-54.4 128.6-109.8H248v-85.3h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
-            Continue with Google
+            {isSubmitting ? 'Creating Account...' : 'Continue with Google'}
         </Button>
         <div className="mt-4 text-center text-sm">
           Already have an account?{' '}
