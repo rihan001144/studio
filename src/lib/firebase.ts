@@ -14,6 +14,11 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+// Check if all required environment variables are set
+if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+  throw new Error("Firebase config is not set. Please add your Firebase project credentials to the .env file.");
+}
+
 // Initialize Firebase for client side
 let app: FirebaseApp;
 if (!getApps().length) {
