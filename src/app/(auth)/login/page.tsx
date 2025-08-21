@@ -8,12 +8,12 @@ import { useToast } from '@/hooks/use-toast';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase';
 import { FirebaseError } from 'firebase/app';
-import React from 'react';
+import { useState } from 'react';
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSocialSignIn = async (provider: GoogleAuthProvider, providerName: string) => {
     setIsSubmitting(true);
