@@ -27,6 +27,7 @@ import {
   PlusCircle,
   Trash2,
   LogOut,
+  Sparkles,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -40,6 +41,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { updateProfile, signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
+import { generateProfile } from '@/ai/flows/generate-profile-flow';
 
 
 type IconName = keyof typeof LucideIcons;
@@ -87,6 +89,7 @@ export default function MyProfilePage() {
   const [editedUser, setEditedUser] = useState<MockUser | null>(null);
   const [newSkill, setNewSkill] = useState('');
   const [userPosts, setUserPosts] = useState<SwapPost[]>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   
@@ -102,6 +105,13 @@ export default function MyProfilePage() {
       const postsForUser = initialPosts.map(post => 
         post.user.id === userProfile.id ? { ...post, user: userProfile } : post
       ).filter(p => p.user.id === userProfile.id);
+      setUserPosts(postsForUser);
+    } else {
+      // Handle case where user is not logged in but auth is bypassed
+      const userProfile = users[0];
+      setCurrentUser(userProfile);
+      setEditedUser(userProfile);
+      const postsForUser = initialPosts.filter(p => p.user.id === userProfile.id);
       setUserPosts(postsForUser);
     }
   }, [authUser]);
@@ -132,6 +142,13 @@ export default function MyProfilePage() {
                 description: 'Could not update your profile.',
             });
         }
+    } else if (isEditing && editedUser && !authUser) {
+        // Handle saving when not logged in (local state update)
+        setCurrentUser(editedUser);
+        toast({
+            title: 'Profile Updated!',
+            description: 'Your changes have been saved locally.',
+        });
     }
     setIsEditing(!isEditing);
   };
@@ -162,6 +179,34 @@ export default function MyProfilePage() {
         setEditedUser(prev => ({...prev!, skills: updatedSkills}));
     }
   }
+
+  const handleGenerateProfile = async () => {
+    if (!editedUser) return;
+    setIsGenerating(true);
+    try {
+      const result = await generateProfile({
+        name: editedUser.name,
+        skills: editedUser.skills?.map(s => s.name) || [],
+        needs: userPosts[0]?.needs || 'new opportunities to collaborate and swap skills.', // Example needs
+      });
+      if (result.profileDescription && editedUser) {
+        setEditedUser(prev => ({ ...prev!, about: result.profileDescription }));
+        toast({
+            title: 'About Me Generated!',
+            description: 'The AI has written a new bio for you.'
+        });
+      }
+    } catch (error) {
+       toast({
+        variant: 'destructive',
+        title: 'Generation Failed',
+        description: 'Could not generate a profile description.',
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
 
   const handleLogout = async () => {
     try {
@@ -256,7 +301,7 @@ export default function MyProfilePage() {
           </div>
 
           <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
-             <Button size="lg" className="flex-1" onClick={handleEditToggle} disabled={!authUser}>
+             <Button size="lg" className="flex-1" onClick={handleEditToggle}>
                 {isEditing ? <Save className="mr-2 h-5 w-5" /> : <Edit className="mr-2 h-5 w-5" />}
                 {isEditing ? 'Save Changes' : 'Edit Your Profile'}
              </Button>
@@ -340,11 +385,19 @@ export default function MyProfilePage() {
             {currentUser.lastDelivery && <InfoBlock icon={PackageCheck} label="Last Swap" value={currentUser.lastDelivery} />}
           </div>
           
-           {currentUser.about && (
+           {(currentUser.about || isEditing) && (
             <>
               <Separator className="my-6" />
               <div>
-                <h2 className="text-lg font-semibold font-headline mb-2">About Me</h2>
+                <div className="flex justify-between items-center mb-2">
+                  <h2 className="text-lg font-semibold font-headline">About Me</h2>
+                  {isEditing && (
+                    <Button variant="outline" size="sm" onClick={handleGenerateProfile} disabled={isGenerating}>
+                      <Sparkles className={cn("mr-2 h-4 w-4", isGenerating && "animate-spin")} />
+                      {isGenerating ? 'Generating...' : 'Generate with AI'}
+                    </Button>
+                  )}
+                </div>
                 {isEditing ? (
                     <Textarea 
                         name="about"
@@ -352,6 +405,7 @@ export default function MyProfilePage() {
                         value={editedUser.about || ''}
                         onChange={handleInputChange}
                         rows={5}
+                        placeholder="Tell everyone a little bit about yourself and your skills."
                     />
                 ) : (
                     <p className="text-sm text-muted-foreground">
