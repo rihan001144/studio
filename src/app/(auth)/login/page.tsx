@@ -4,16 +4,71 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { signInWithPopup, type GoogleAuthProvider } from 'firebase/auth';
+import { signInWithPopup, type GoogleAuthProvider, signInWithEmailAndPassword } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase';
 import { FirebaseError } from 'firebase/app';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+
+const loginSchema = z.object({
+  email: z.string().email({ message: 'Please enter a valid email.' }),
+  password: z.string().min(1, { message: 'Password is required.' }),
+});
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const form = useForm<z.infer<typeof loginSchema>>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
+
+  const handleEmailSignIn = async (values: z.infer<typeof loginSchema>) => {
+    setIsSubmitting(true);
+    try {
+      await signInWithEmailAndPassword(auth, values.email, values.password);
+      toast({
+        title: 'Login Successful',
+        description: 'Welcome back!',
+      });
+      router.push('/');
+    } catch (error: any) {
+      let description = 'Could not sign in. Please check your credentials and try again.';
+      if (error instanceof FirebaseError) {
+        switch (error.code) {
+          case 'auth/user-not-found':
+            description = 'No account found with this email.';
+            break;
+          case 'auth/wrong-password':
+            description = 'Incorrect password. Please try again.';
+            break;
+          case 'auth/invalid-credential':
+            description = 'Invalid credentials. Please check your email and password.';
+            break;
+          default:
+            description = `Error: ${error.message}`;
+        }
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
 
   const handleSocialSignIn = async (provider: GoogleAuthProvider, providerName: string) => {
     setIsSubmitting(true);
@@ -43,12 +98,60 @@ export default function LoginPage() {
     <Card className="mx-auto max-w-sm">
       <CardHeader>
         <CardTitle className="text-2xl font-headline">Login</CardTitle>
-        <CardDescription>Choose your preferred login method to continue</CardDescription>
+        <CardDescription>Enter your email below to login to your account</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4">
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleEmailSignIn)} className="grid gap-4">
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input placeholder="m@example.com" {...field} disabled={isSubmitting} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="flex items-center">
+                     <FormLabel>Password</FormLabel>
+                      <Link href="#" className="ml-auto inline-block text-sm underline">
+                        Forgot your password?
+                      </Link>
+                  </div>
+                  <FormControl>
+                    <Input type="password" {...field} disabled={isSubmitting} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? 'Signing In...' : 'Login'}
+            </Button>
+          </form>
+        </Form>
+        <div className="relative my-4">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background px-2 text-muted-foreground">
+              Or continue with
+            </span>
+          </div>
+        </div>
          <Button variant="outline" className="w-full text-base h-11" onClick={() => handleSocialSignIn(googleProvider, 'Google')} disabled={isSubmitting}>
             <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 23.4 172.9 62.3l-66.5 64.6C305.5 102.7 274.9 88 248 88c-73.2 0-133.1 59.9-133.1 133.1s59.9 133.1 133.1 133.1c76.1 0 124.3-54.4 128.6-109.8H248v-85.3h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
-          {isSubmitting ? 'Signing In...' : 'Continue with Google'}
+          Continue with Google
         </Button>
         <div className="mt-4 text-center text-sm">
           Don&apos;t have an account?{' '}
