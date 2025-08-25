@@ -3,14 +3,15 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getStorage } from "firebase/storage";
 
-// Your web app's Firebase configuration is now hardcoded to ensure it's always available.
+// Your web app's Firebase configuration is now hardcoded with the correct project details.
 const firebaseConfig = {
-  apiKey: "AIzaSyAl38zz4lN17X7k6iIUVqmWevwDZBkmBqQ",
-  authDomain: "swap-connect.firebaseapp.com",
-  projectId: "swap-connect",
-  storageBucket: "swap-connect.appspot.com",
-  messagingSenderId: "565518657631",
-  appId: "1:565518657631:web:568768726deb8ba268d3ea"
+  apiKey: "AIzaSyAACkS412yuVg3mVKSFNp_Jkc-brXtGjkg",
+  authDomain: "swaporiaa.firebaseapp.com",
+  databaseURL: "https://swaporiaa-default-rtdb.firebaseio.com",
+  projectId: "swaporiaa",
+  storageBucket: "swaporiaa.appspot.com",
+  messagingSenderId: "331735880402",
+  appId: "1:331735880402:web:f07af3e4a07a00201d930b",
 };
 
 // Initialize Firebase for client side
