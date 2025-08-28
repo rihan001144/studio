@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { createUserWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth';
-import { auth, googleProvider } from '@/lib/firebase';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { useState } from 'react';
 import { FirebaseError } from 'firebase/app';
 import { useForm } from 'react-hook-form';
@@ -62,27 +62,6 @@ export default function SignupPage() {
       });
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-       toast({
-        title: 'Login Successful',
-        description: 'Welcome!',
-      });
-      router.push('/');
-    } catch (error: any) {
-        let description = 'Could not log you in with Google. Please try again.';
-        if (error instanceof FirebaseError) {
-            description = `Error: ${error.message}`;
-        }
-        toast({
-            variant: 'destructive',
-            title: 'Login Failed',
-            description,
-        });
     }
   };
 
@@ -153,9 +132,6 @@ export default function SignupPage() {
             />
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? <Loader2 className="animate-spin" /> : 'Create an account'}
-            </Button>
-            <Button variant="outline" type="button" className="w-full" onClick={handleGoogleLogin}>
-              Sign up with Google
             </Button>
           </form>
         </Form>

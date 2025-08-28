@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
-import { auth, googleProvider } from '@/lib/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { FirebaseError } from 'firebase/app';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -60,28 +60,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-       toast({
-        title: 'Login Successful',
-        description: 'Welcome!',
-      });
-      router.push('/');
-    } catch (error: any) {
-        let description = 'Could not log you in with Google. Please try again.';
-        if (error instanceof FirebaseError) {
-            description = `Error: ${error.message}`;
-        }
-        toast({
-            variant: 'destructive',
-            title: 'Login Failed',
-            description,
-        });
-    }
-  };
-
-
   return (
     <Card className="mx-auto max-w-sm">
       <CardHeader>
@@ -129,9 +107,6 @@ export default function LoginPage() {
             />
             <Button type="submit" className="w-full" disabled={isSubmitting}>
                {isSubmitting ? <Loader2 className="animate-spin" /> : 'Login'}
-            </Button>
-            <Button variant="outline" type="button" className="w-full" onClick={handleGoogleLogin}>
-              Continue with Google
             </Button>
           </form>
         </Form>
