@@ -5,7 +5,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 import { AuthProvider } from "@/components/auth-provider";
 import { DesktopSidebar } from "@/components/desktop-sidebar";
-import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { AppProvider } from "@/context/app-context";
 
 const fontInter = Inter({
@@ -42,7 +41,6 @@ export default function RootLayout({
             <div className="min-h-screen w-full">
               <DesktopSidebar />
               <main className="lg:pl-64">{children}</main>
-              <MobileBottomNav />
             </div>
           </AuthProvider>
         </AppProvider>

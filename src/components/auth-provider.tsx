@@ -6,6 +6,7 @@ import { auth } from "@/lib/firebase";
 import { useState, useEffect, createContext, useContext } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Skeleton } from "./ui/skeleton";
+import { MobileBottomNav } from "./mobile-bottom-nav";
 
 const AuthContext = createContext<{ user: User | null; loading: boolean }>({
   user: null,
@@ -18,6 +19,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  const isAuthPage =
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/forgot-password";
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
@@ -29,17 +35,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (loading) return;
-    const isAuthPage =
-      pathname === "/login" ||
-      pathname === "/signup" ||
-      pathname === "/forgot-password";
       
     if (user && isAuthPage) {
       router.push("/");
     } else if (!user && !isAuthPage) {
       router.push("/login");
     }
-  }, [user, loading, pathname, router]);
+  }, [user, loading, pathname, router, isAuthPage]);
 
 
   if (loading) {
@@ -54,7 +56,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <AuthContext.Provider value={{ user, loading }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, loading }}>
+        {children}
+        {!isAuthPage && <MobileBottomNav />}
+    </AuthContext.Provider>
+  );
 }
 
 export const useAuth = () => useContext(AuthContext);
