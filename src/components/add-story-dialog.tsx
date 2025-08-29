@@ -17,10 +17,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import type { Story, User } from "@/lib/types";
-import { users } from "@/lib/mock-data";
 import { Camera, Type } from "lucide-react";
 import Image from "next/image";
 import React, { useState } from "react";
+import { useAuth } from "./auth-provider";
 
 interface AddStoryDialogProps {
   children: React.ReactNode;
@@ -29,6 +29,7 @@ interface AddStoryDialogProps {
 
 export function AddStoryDialog({ children, onStoryAdd }: AddStoryDialogProps) {
   const { toast } = useToast();
+  const { user: authUser } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [textContent, setTextContent] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -44,7 +45,17 @@ export function AddStoryDialog({ children, onStoryAdd }: AddStoryDialogProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const currentUser = users[0]; // Assuming current user for demo
+    if (!authUser) {
+        toast({ variant: 'destructive', title: 'You must be logged in.' });
+        return;
+    }
+
+    const currentUser: User = {
+        id: authUser.uid,
+        name: authUser.displayName || 'Anonymous',
+        username: authUser.email?.split('@')[0] || 'user',
+        avatarUrl: authUser.photoURL || '',
+    };
 
     if (!textContent.trim() && !imageFile) {
         toast({

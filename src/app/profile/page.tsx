@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { UserAvatar } from '@/components/user-avatar';
@@ -7,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { SwapPostCard } from '@/components/swap-post';
-import { posts as initialPosts, users } from '@/lib/mock-data';
+import { posts as initialPosts } from '@/lib/mock-data';
 import * as LucideIcons from 'lucide-react';
 import {
   MessageSquare,
@@ -82,6 +81,23 @@ const AchievementBadge = ({ user }: { user: MockUser }) => {
     );
 };
 
+// Create a default user structure for new users
+const createNewUser = (authUser: any): MockUser => ({
+  id: authUser.uid,
+  username: authUser.email?.split('@')[0] || `user${authUser.uid.substring(0, 5)}`,
+  name: authUser.displayName || 'New User',
+  avatarUrl: authUser.photoURL || '',
+  rating: 0,
+  reviewCount: 0,
+  swapCount: 0,
+  skills: [],
+  location: '',
+  memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+  avgResponseTime: 'N/A',
+  lastDelivery: 'N/A',
+  about: 'Welcome to Swap Connect! Tell us a bit about yourself.'
+});
+
 export default function MyProfilePage() {
   const { user: authUser, loading } = useAuth();
   const [currentUser, setCurrentUser] = useState<MockUser | null>(null);
@@ -95,24 +111,14 @@ export default function MyProfilePage() {
   
   useEffect(() => {
     if (authUser) {
-      const userProfile = {
-        ...users[0], 
-        name: authUser.displayName || 'New User',
-      };
+      // In a real app, you would fetch the user profile from Firestore.
+      // For now, we'll create a new profile based on the auth user.
+      const userProfile = createNewUser(authUser);
       setCurrentUser(userProfile);
       setEditedUser(userProfile);
       
-      const postsForUser = initialPosts.map(post => 
-        post.user.id === userProfile.id ? { ...post, user: userProfile } : post
-      ).filter(p => p.user.id === userProfile.id);
-      setUserPosts(postsForUser);
-    } else {
-      // Handle case where user is not logged in but auth is bypassed
-      const userProfile = users[0];
-      setCurrentUser(userProfile);
-      setEditedUser(userProfile);
-      const postsForUser = initialPosts.filter(p => p.user.id === userProfile.id);
-      setUserPosts(postsForUser);
+      // User's posts would also be fetched. For now, it will be empty.
+      setUserPosts([]);
     }
   }, [authUser]);
   
@@ -121,16 +127,12 @@ export default function MyProfilePage() {
         try {
             await updateProfile(authUser, {
                 displayName: editedUser.name,
+                // photoURL: editedUser.avatarUrl, // You would handle avatar uploads separately
             });
 
+            // In a real app, you would save the entire `editedUser` object to Firestore.
             setCurrentUser(editedUser);
             
-            const updatedPosts = userPosts.map(post => ({
-                ...post,
-                user: editedUser
-            }));
-            setUserPosts(updatedPosts);
-    
             toast({
                 title: 'Profile Updated!',
                 description: 'Your changes have been saved successfully.',
@@ -142,13 +144,6 @@ export default function MyProfilePage() {
                 description: 'Could not update your profile.',
             });
         }
-    } else if (isEditing && editedUser && !authUser) {
-        // Handle saving when not logged in (local state update)
-        setCurrentUser(editedUser);
-        toast({
-            title: 'Profile Updated!',
-            description: 'Your changes have been saved locally.',
-        });
     }
     setIsEditing(!isEditing);
   };
@@ -187,7 +182,7 @@ export default function MyProfilePage() {
       const result = await generateProfile({
         name: editedUser.name,
         skills: editedUser.skills?.map(s => s.name) || [],
-        needs: userPosts[0]?.needs || 'new opportunities to collaborate and swap skills.', // Example needs
+        needs: 'new opportunities to collaborate and swap skills.',
       });
       if (result.profileDescription && editedUser) {
         setEditedUser(prev => ({ ...prev!, about: result.profileDescription }));
@@ -283,14 +278,14 @@ export default function MyProfilePage() {
             )}
             
             <div className="flex items-center gap-4 mt-2">
-                {currentUser.rating && (
+                {currentUser.rating > 0 && (
                   <div className="flex items-center gap-1">
                     <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
                     <span className="font-bold">{currentUser.rating.toFixed(1)}</span>
-                    {currentUser.reviewCount && <span className="text-muted-foreground">({currentUser.reviewCount} reviews)</span>}
+                    {currentUser.reviewCount > 0 && <span className="text-muted-foreground">({currentUser.reviewCount} reviews)</span>}
                   </div>
                 )}
-                 {currentUser.swapCount !== undefined && (
+                 {currentUser.swapCount > 0 && (
                      <div className="flex items-center gap-1">
                         <Repeat className="h-5 w-5 text-primary" />
                         <span className="font-bold">{currentUser.swapCount}</span>
@@ -355,7 +350,7 @@ export default function MyProfilePage() {
                             );
                         })
                       ) : (
-                          <p className="text-sm text-muted-foreground">No skills added yet.</p>
+                          <p className="text-sm text-muted-foreground">No skills added yet. Click 'Edit Your Profile' to add some!</p>
                       )}
                     </div>
                 )}

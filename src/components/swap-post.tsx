@@ -1,7 +1,7 @@
 
 'use client';
 
-import type { Comment, SwapPost } from '@/lib/types';
+import type { Comment, SwapPost, User } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
@@ -12,8 +12,8 @@ import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { Input } from './ui/input';
-import { users } from '@/lib/mock-data';
 import { RequestSwapDialog } from './request-swap-dialog';
+import { useAuth } from './auth-provider';
 
 interface SwapPostProps {
   post: SwapPost;
@@ -21,12 +21,17 @@ interface SwapPostProps {
 
 export function SwapPostCard({ post }: SwapPostProps) {
   const { toast } = useToast();
+  const { user: authUser } = useAuth();
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>(post.comments);
   const [newComment, setNewComment] = useState('');
 
-  // Let's assume the current user is users[0] ('alexdesign')
-  const currentUser = users[0];
+  const currentUser: User | null = authUser ? {
+      id: authUser.uid,
+      name: authUser.displayName || 'Anonymous',
+      username: authUser.email?.split('@')[0] || 'user',
+      avatarUrl: authUser.photoURL || '',
+  } : null;
 
   const handleCommentsClick = () => {
     setShowComments(!showComments);
@@ -34,6 +39,10 @@ export function SwapPostCard({ post }: SwapPostProps) {
   
   const handleCommentSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentUser) {
+        toast({ variant: 'destructive', title: 'Please login to comment.' });
+        return;
+    }
     if (newComment.trim() === '') return;
 
     const commentToAdd: Comment = {
@@ -99,7 +108,7 @@ export function SwapPostCard({ post }: SwapPostProps) {
                         <Link href={`/users/${comment.user.username}`} className="font-semibold hover:underline">{comment.user.name}</Link>
                         <span className="text-xs text-muted-foreground ml-2">{comment.createdAt}</span>
                       </p>
-                      {comment.user.id === currentUser.id && (
+                      {currentUser && comment.user.id === currentUser.id && (
                         <Button 
                           variant="ghost" 
                           size="icon" 
@@ -118,13 +127,14 @@ export function SwapPostCard({ post }: SwapPostProps) {
               <p className="text-sm text-muted-foreground">No comments yet. Be the first to comment!</p>
             )}
              <form onSubmit={handleCommentSubmit} className="flex items-center gap-2 pt-4">
-                <UserAvatar user={users[0]} className="h-8 w-8" />
+                {currentUser && <UserAvatar user={currentUser} className="h-8 w-8" />}
                 <Input 
                   placeholder="Add a comment..." 
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
+                  disabled={!currentUser}
                 />
-                <Button type="submit" size="icon" disabled={!newComment.trim()}>
+                <Button type="submit" size="icon" disabled={!newComment.trim() || !currentUser}>
                   <Send className="h-4 w-4" />
                 </Button>
             </form>

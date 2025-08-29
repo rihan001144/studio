@@ -4,6 +4,7 @@ import { SwapPostCard } from '@/components/swap-post';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function HomePage() {
   return (
@@ -20,9 +21,18 @@ export default function HomePage() {
       <Separator />
 
       <div className="flex flex-col gap-4 p-4 md:p-0 md:py-4">
-        {posts.map((post) => (
-          <SwapPostCard key={post.id} post={post} />
-        ))}
+        {posts.length > 0 ? (
+          posts.map((post) => (
+            <SwapPostCard key={post.id} post={post} />
+          ))
+        ) : (
+          <Card>
+            <CardContent className="p-8 text-center">
+              <p className="text-muted-foreground">No swaps have been posted yet.</p>
+              <p className="text-sm text-muted-foreground">Be the first one to post a swap!</p>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

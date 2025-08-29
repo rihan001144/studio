@@ -1,8 +1,7 @@
 
 'use client';
 
-import type { Story } from '@/lib/types';
-import { users } from '@/lib/mock-data';
+import type { Story, User } from '@/lib/types';
 import { X, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState, useCallback } from 'react';
@@ -10,6 +9,7 @@ import { UserAvatar } from './user-avatar';
 import { Progress } from './ui/progress';
 import { Button } from './ui/button';
 import { StoryViewersSheet } from './story-viewers-sheet';
+import { useAuth } from './auth-provider';
 
 interface StoryViewerProps {
   stories: Story[];
@@ -22,7 +22,7 @@ const STORY_DURATION = 5000; // 5 seconds per story
 export function StoryViewer({ stories, initialStoryIndex, onClose }: StoryViewerProps) {
   const [currentIndex, setCurrentIndex] = useState(initialStoryIndex);
   const [progress, setProgress] = useState(0);
-  const currentUser = users[0];
+  const { user: authUser } = useAuth();
 
   const goToNextStory = useCallback(() => {
     setCurrentIndex((prevIndex) => (prevIndex + 1 < stories.length ? prevIndex + 1 : prevIndex));
@@ -56,8 +56,8 @@ export function StoryViewer({ stories, initialStoryIndex, onClose }: StoryViewer
   const story = stories[currentIndex];
   if (!story) return null;
 
-  // For demonstration, we'll show a mock list of viewers.
-  const viewers = [users[2], users[3]];
+  // For demonstration, we'll show an empty list of viewers for now.
+  const viewers: User[] = [];
 
   return (
     <div 
@@ -99,7 +99,7 @@ export function StoryViewer({ stories, initialStoryIndex, onClose }: StoryViewer
           </div>
         )}
         
-        {story.user.id === currentUser.id && story.views !== undefined && (
+        {authUser && story.user.id === authUser.uid && story.views !== undefined && (
              <div className="absolute bottom-4 left-4 z-20">
                 <StoryViewersSheet viewers={viewers}>
                   <div className="flex items-center gap-2 bg-black/50 text-white px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-black/70">

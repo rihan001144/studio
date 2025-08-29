@@ -1,4 +1,6 @@
 
+'use client';
+
 import { UserAvatar } from '@/components/user-avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,6 +26,8 @@ import { RequestSwapDialog } from '@/components/request-swap-dialog';
 import { cn } from '@/lib/utils';
 import type { User } from '@/lib/types';
 import Link from 'next/link';
+import { useAuth } from '@/components/auth-provider';
+import { useEffect, useState } from 'react';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -64,8 +68,24 @@ const AchievementBadge = ({ user }: { user: User }) => {
 };
 
 export default function UserProfilePage({ params }: { params: { username: string } }) {
-  const user = users.find(u => u.username === params.username);
-  const currentUser = users[0]; // Assuming current user is the first one for comparison
+  const { user: authUser } = useAuth();
+  const [user, setUser] = useState<User | null>(null);
+  const [userPosts, setUserPosts] = useState<typeof posts>([]);
+  
+  useEffect(() => {
+    // In a real app, you would fetch user data from your backend based on the username.
+    // Since we removed mock data, we'll show a "not found" state.
+    // You'll need to implement user profile fetching from Firestore.
+    const foundUser = users.find(u => u.username === params.username);
+    if (foundUser) {
+        setUser(foundUser);
+        setUserPosts(posts.filter(p => p.user.id === foundUser.id));
+    } else {
+        setUser(null);
+        setUserPosts([]);
+    }
+  }, [params.username]);
+
 
   if (!user) {
     return (
@@ -79,8 +99,7 @@ export default function UserProfilePage({ params }: { params: { username: string
     )
   }
 
-  const isOwnProfile = user.id === currentUser.id;
-  const userPosts = posts.filter(p => p.user.id === user.id);
+  const isOwnProfile = authUser && user.id === authUser.uid;
 
   return (
     <div className="container mx-auto max-w-2xl p-4">
@@ -92,14 +111,14 @@ export default function UserProfilePage({ params }: { params: { username: string
             <p className="text-muted-foreground">@{user.username}</p>
             
             <div className="flex items-center gap-4 mt-2">
-                {user.rating && (
+                {user.rating && user.rating > 0 && (
                   <div className="flex items-center gap-1">
                     <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
                     <span className="font-bold">{user.rating.toFixed(1)}</span>
-                    {user.reviewCount && <span className="text-muted-foreground">({user.reviewCount} reviews)</span>}
+                    {user.reviewCount && user.reviewCount > 0 && <span className="text-muted-foreground">({user.reviewCount} reviews)</span>}
                   </div>
                 )}
-                {user.swapCount !== undefined && (
+                {user.swapCount !== undefined && user.swapCount > 0 && (
                      <div className="flex items-center gap-1">
                         <Repeat className="h-5 w-5 text-primary" />
                         <span className="font-bold">{user.swapCount}</span>

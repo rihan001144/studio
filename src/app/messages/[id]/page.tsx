@@ -3,13 +3,13 @@
 import { UserAvatar } from '@/components/user-avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { users } from '@/lib/mock-data';
 import { ArrowLeft, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { User } from '@/lib/types';
+import { useAuth } from '@/components/auth-provider';
 
 interface Message {
   id: string;
@@ -19,21 +19,36 @@ interface Message {
 
 export default function ChatPage() {
   const params = useParams();
-  const id = params.id;
-  const user = users.find(u => u.id === id);
-  const currentUser = users[0];
+  const id = params.id as string;
+  const { user: authUser } = useAuth();
+  const [otherUser, setOtherUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
-  const initialMessages: Message[] = user?.id === 'u2' ? [
-    { id: 'm1', text: "Sounds great, let's discuss it further.", user: user },
-    { id: 'm2', text: "Awesome! I'll send over the details for the web dev project.", user: currentUser },
-  ] : [];
+  useEffect(() => {
+    if (authUser) {
+        setCurrentUser({
+            id: authUser.uid,
+            name: authUser.displayName || 'Me',
+            username: authUser.email?.split('@')[0] || 'user',
+            avatarUrl: authUser.photoURL || '',
+        });
+    }
 
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
+    // In a real app, you would fetch the other user's data from your backend.
+    // For now, we'll retrieve it from the accepted swaps in local storage.
+    const acceptedSwaps: User[] = JSON.parse(localStorage.getItem('acceptedSwaps') || '[]');
+    const foundUser = acceptedSwaps.find(u => u.id === id);
+    if (foundUser) {
+        setOtherUser(foundUser);
+    }
+  }, [id, authUser]);
+
+  const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newMessage.trim() === '') return;
+    if (newMessage.trim() === '' || !currentUser) return;
 
     const message: Message = {
       id: `m${Date.now()}`,
@@ -45,12 +60,12 @@ export default function ChatPage() {
     setNewMessage('');
   };
 
-  if (!user) {
+  if (!otherUser || !currentUser) {
     return (
         <div className="container mx-auto max-w-2xl p-4 h-screen flex flex-col items-center justify-center">
              <Card>
                 <CardContent className="p-8">
-                    <p className="text-muted-foreground">User not found.</p>
+                    <p className="text-muted-foreground">User not found or you are not logged in.</p>
                      <Button asChild variant="link">
                         <Link href="/messages">Go back to messages</Link>
                     </Button>
@@ -68,17 +83,17 @@ export default function ChatPage() {
             <ArrowLeft />
           </Button>
         </Link>
-        <UserAvatar user={user} />
+        <UserAvatar user={otherUser} />
         <div className='flex-1'>
-            <h1 className="text-lg font-bold font-headline">{user.name}</h1>
-            <p className="text-xs text-muted-foreground">@{user.username}</p>
+            <h1 className="text-lg font-bold font-headline">{otherUser.name}</h1>
+            <p className="text-xs text-muted-foreground">@{otherUser.username}</p>
         </div>
       </header>
       
       <main className="pt-20 pb-24 h-full overflow-y-auto">
         <div className="p-4 space-y-4">
             <div className="text-center text-xs text-muted-foreground">
-              This is the beginning of your conversation with {user.name}.
+              This is the beginning of your conversation with {otherUser.name}.
             </div>
             
             {messages.map((msg) => (

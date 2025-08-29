@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { UserAvatar } from '@/components/user-avatar';
@@ -83,17 +83,19 @@ const SwapCard = ({ swap, type, onAccept, onDecline, onCancel, onComplete, onRat
 export default function SwapsPage() {
   const { toast } = useToast();
   
-  const [incomingRequests, setIncomingRequests] = useState<Swap[]>([
-    { user: initialUsers[1], wants: 'A cool new logo for my freelance business.', offers: 'I can build you a professional portfolio website with Next.js and Tailwind CSS.' },
-    { user: initialUsers[3], wants: 'Help setting up my new podcast audio equipment.', offers: 'I will write compelling copy for your landing page that converts.' },
-  ]);
-
-  const [outgoingRequests, setOutgoingRequests] = useState<Swap[]>([
-    { user: initialUsers[2], wants: 'Product photos for my new e-commerce store.', offers: 'I will design your brand identity, including logo and color palette.' },
-  ]);
-  
+  const [incomingRequests, setIncomingRequests] = useState<Swap[]>([]);
+  const [outgoingRequests, setOutgoingRequests] = useState<Swap[]>([]);
   const [inProgressSwaps, setInProgressSwaps] = useState<Swap[]>([]);
   const [completedSwaps, setCompletedSwaps] = useState<Swap[]>([]);
+  
+  useEffect(() => {
+    // In a real app, you would fetch this data from your backend.
+    // For now, we'll start with empty lists.
+    setIncomingRequests([]);
+    setOutgoingRequests([]);
+    setInProgressSwaps([]);
+    setCompletedSwaps([]);
+  }, []);
 
   const handleAccept = (user: User) => {
     const requestToMove = incomingRequests.find(req => req.user.id === user.id);

@@ -10,7 +10,6 @@ import { auth } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
-import { users } from '@/lib/mock-data';
 import { CreateSwapDialog } from './create-swap-dialog';
 import { useAuth } from './auth-provider';
 import { Skeleton } from './ui/skeleton';
@@ -21,7 +20,6 @@ export function DesktopSidebar() {
   const { user, loading } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
-  const currentUser = users[0]; // For username link, will be replaced later
 
   const navItems = [
     { href: '/', icon: Home, label: 'Home' },
@@ -61,12 +59,10 @@ export function DesktopSidebar() {
         </div>
       );
     }
-    // Using mock username for now as Firebase Auth object doesn't have it by default.
-    // In a real app, you'd fetch this from your database.
     return (
       <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary">
         <Link href={`/profile`} className="flex-1 flex items-center gap-3">
-            <UserAvatar user={{ name: user.displayName || 'User' }} />
+            <UserAvatar user={{ name: user.displayName || 'User', avatarUrl: user.photoURL }} />
             <div>
             <p className="font-semibold">{user.displayName || 'User'}</p>
             <p className="text-sm text-muted-foreground">{user.email}</p>

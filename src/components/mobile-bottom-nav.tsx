@@ -6,13 +6,11 @@ import { usePathname } from 'next/navigation';
 import { Home, Compass, Repeat, MessageSquare, User, PlusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CreateSwapDialog } from './create-swap-dialog';
-import { users } from '@/lib/mock-data';
 import { useAppContext } from '@/context/app-context';
 
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { isModalOpen } = useAppContext();
-  const currentUser = users[0];
   const isChatPage = /^\/messages\/.+$/.test(pathname);
   
   const navItems = [

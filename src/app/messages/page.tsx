@@ -1,7 +1,6 @@
 'use client';
 
 import { UserAvatar } from "@/components/user-avatar";
-import { users as initialUsers } from "@/lib/mock-data";
 import type { User } from "@/lib/types";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -10,16 +9,10 @@ export default function MessagesPage() {
   const [conversations, setConversations] = useState<User[]>([]);
 
   useEffect(() => {
-    // This code runs only on the client-side
+    // In a real app, you'd fetch active conversations from your backend.
+    // For now, we will use accepted swaps from local storage.
     const acceptedSwaps: User[] = JSON.parse(localStorage.getItem('acceptedSwaps') || '[]');
-    // We get the base users to chat with, excluding the current user (u1)
-    const baseConversations = initialUsers.filter(u => u.id !== 'u1');
-    
-    // Combine the lists and remove duplicates
-    const combined = [...acceptedSwaps, ...baseConversations];
-    const uniqueConversations = combined.filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i);
-
-    setConversations(uniqueConversations);
+    setConversations(acceptedSwaps);
   }, []);
 
 
@@ -36,10 +29,9 @@ export default function MessagesPage() {
               <div className="flex-1">
                 <p className="font-semibold">{user.name}</p>
                 <p className="text-sm text-muted-foreground truncate">
-                  {user.id === 'u2' ? 'Sounds great, let\'s discuss it further.' : 'Click to start chatting...'}
+                  Click to start chatting...
                 </p>
               </div>
-              <span className="text-xs text-muted-foreground">Now</span>
             </Link>
           ))
         ) : (
