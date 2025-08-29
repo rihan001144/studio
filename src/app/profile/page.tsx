@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { SwapPostCard } from '@/components/swap-post';
-import { posts as initialPosts } from '@/lib/mock-data';
 import * as LucideIcons from 'lucide-react';
 import {
   MessageSquare,
@@ -41,6 +40,7 @@ import { updateProfile, signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { generateProfile } from '@/ai/flows/generate-profile-flow';
+import { useAppContext } from '@/context/app-context';
 
 
 type IconName = keyof typeof LucideIcons;
@@ -100,6 +100,7 @@ const createNewUser = (authUser: any): MockUser => ({
 
 export default function MyProfilePage() {
   const { user: authUser, loading } = useAuth();
+  const { posts } = useAppContext();
   const [currentUser, setCurrentUser] = useState<MockUser | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editedUser, setEditedUser] = useState<MockUser | null>(null);
@@ -117,10 +118,11 @@ export default function MyProfilePage() {
       setCurrentUser(userProfile);
       setEditedUser(userProfile);
       
-      // User's posts would also be fetched. For now, it will be empty.
-      setUserPosts([]);
+      // Filter global posts to get user's posts
+      const myPosts = posts.filter(p => p.user.id === authUser.uid);
+      setUserPosts(myPosts);
     }
-  }, [authUser]);
+  }, [authUser, posts]);
   
   const handleEditToggle = async () => {
     if (isEditing && editedUser && authUser) {

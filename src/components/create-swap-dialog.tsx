@@ -1,3 +1,4 @@
+
 'use client';
 import { Button } from "@/components/ui/button"
 import {
@@ -15,9 +16,15 @@ import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import React, { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "./auth-provider";
+import type { SwapPost, User } from "@/lib/types";
+import { useAppContext } from "@/context/app-context";
 
 export function CreateSwapDialog({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
+  const { user: authUser } = useAuth();
+  const { addPost } = useAppContext();
+
   const [isOpen, setIsOpen] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
@@ -40,7 +47,40 @@ export function CreateSwapDialog({ children }: { children: React.ReactNode }) {
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Here you would typically handle form submission
+
+    if (!authUser) {
+      toast({ variant: 'destructive', title: 'You must be logged in to post.' });
+      return;
+    }
+
+     if (!needs.trim() || !offers.trim()) {
+        toast({
+            variant: 'destructive',
+            title: 'Please fill out both fields.',
+            description: 'You need to specify what you want and what you offer.',
+        });
+        return;
+    }
+
+    const currentUser: User = {
+        id: authUser.uid,
+        name: authUser.displayName || 'Anonymous',
+        username: authUser.email?.split('@')[0] || 'user',
+        avatarUrl: authUser.photoURL || '',
+    };
+    
+    const newPost: SwapPost = {
+        id: `post_${Date.now()}`,
+        user: currentUser,
+        needs,
+        offers,
+        tags,
+        createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        comments: [],
+    }
+
+    addPost(newPost);
+
     toast({
       title: "Swap Posted!",
       description: "Your new swap is now live for others to see.",
@@ -78,6 +118,7 @@ export function CreateSwapDialog({ children }: { children: React.ReactNode }) {
                 className="col-span-3" 
                 value={needs}
                 onChange={(e) => setNeeds(e.target.value)}
+                required
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
@@ -90,6 +131,7 @@ export function CreateSwapDialog({ children }: { children: React.ReactNode }) {
                 className="col-span-3"
                 value={offers}
                 onChange={(e) => setOffers(e.target.value)}
+                required
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">

@@ -1,12 +1,17 @@
-import { posts } from '@/lib/mock-data';
-import { StoryReel } from '@/components/story-reel';
+
+'use client';
+
 import { SwapPostCard } from '@/components/swap-post';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardContent } from '@/components/ui/card';
+import { StoryReel } from '@/components/story-reel';
+import { useAppContext } from '@/context/app-context';
 
 export default function HomePage() {
+  const { posts } = useAppContext();
+
   return (
     <div className="container mx-auto max-w-2xl px-0 md:px-4 pb-16 lg:pb-0">
       <header className="sticky top-0 bg-background/80 backdrop-blur-sm z-10 p-4 border-b">
