@@ -14,7 +14,7 @@ import { FirebaseError } from 'firebase/app';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Loader2 } from 'lucide-react';
 
 const signupSchema = z.object({
@@ -126,6 +126,9 @@ export default function SignupPage() {
                   <FormControl>
                     <Input type="password" {...field} disabled={isSubmitting} />
                   </FormControl>
+                   <FormDescription className="text-xs text-amber-600">
+                      Please save your password. The forgot password feature is coming soon.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
