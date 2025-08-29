@@ -14,6 +14,19 @@ import { useState } from 'react';
 import { Input } from './ui/input';
 import { RequestSwapDialog } from './request-swap-dialog';
 import { useAuth } from './auth-provider';
+import { useAppContext } from '@/context/app-context';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 
 interface SwapPostProps {
   post: SwapPost;
@@ -22,6 +35,7 @@ interface SwapPostProps {
 export function SwapPostCard({ post }: SwapPostProps) {
   const { toast } = useToast();
   const { user: authUser } = useAuth();
+  const { deletePost } = useAppContext();
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>(post.comments);
   const [newComment, setNewComment] = useState('');
@@ -66,17 +80,48 @@ export function SwapPostCard({ post }: SwapPostProps) {
     });
   };
 
+  const handleDeletePost = () => {
+    deletePost(post.id);
+    toast({
+      title: 'Swap Post Deleted',
+      description: 'Your swap post has been successfully removed.',
+    });
+  };
+
+  const isOwner = authUser && post.user.id === authUser.uid;
+
   return (
     <Card className="w-full">
       <CardHeader>
-        <div className="flex items-center gap-3">
+        <div className="flex items-start gap-3">
           <Link href={`/users/${post.user.username}`}>
             <UserAvatar user={post.user} />
           </Link>
-          <div>
+          <div className='flex-1'>
             <Link href={`/users/${post.user.username}`} className="font-semibold hover:underline">{post.user.name}</Link>
             <p className="text-sm text-muted-foreground">@{post.user.username} &middot; {post.createdAt}</p>
           </div>
+          {isOwner && (
+             <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete your swap post.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDeletePost}>Delete</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -150,7 +195,7 @@ export function SwapPostCard({ post }: SwapPostProps) {
             {comments.length}
           </Button>
           <RequestSwapDialog user={post.user}>
-            <Button variant="ghost" size="sm" className="text-accent hover:text-accent">
+            <Button variant="ghost" size="sm" className="text-accent hover:text-accent" disabled={isOwner}>
               <Repeat className="mr-2 h-4 w-4" />
               Request Swap
             </Button>

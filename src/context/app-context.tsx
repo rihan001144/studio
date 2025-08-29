@@ -9,6 +9,7 @@ interface AppContextType {
   setIsModalOpen: (isOpen: boolean) => void;
   posts: SwapPost[];
   addPost: (post: SwapPost) => void;
+  deletePost: (postId: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -28,18 +29,28 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  const addPost = (post: SwapPost) => {
-    const newPosts = [post, ...posts];
-    setPosts(newPosts);
-    try {
-       localStorage.setItem('userPosts', JSON.stringify(newPosts));
+  const updateLocalStorage = (postsToSave: SwapPost[]) => {
+     try {
+       localStorage.setItem('userPosts', JSON.stringify(postsToSave));
     } catch (error) {
         console.error("Failed to save posts to localStorage", error);
     }
+  }
+
+  const addPost = (post: SwapPost) => {
+    const newPosts = [post, ...posts];
+    setPosts(newPosts);
+    updateLocalStorage(newPosts);
   };
 
+  const deletePost = (postId: string) => {
+    const updatedPosts = posts.filter(post => post.id !== postId);
+    setPosts(updatedPosts);
+    updateLocalStorage(updatedPosts);
+  }
+
   return (
-    <AppContext.Provider value={{ isModalOpen, setIsModalOpen, posts, addPost }}>
+    <AppContext.Provider value={{ isModalOpen, setIsModalOpen, posts, addPost, deletePost }}>
       {children}
     </AppContext.Provider>
   );
