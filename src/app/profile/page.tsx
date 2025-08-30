@@ -39,7 +39,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { updateProfile, signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
-import { generateProfile } from '@/ai/flows/generate-profile-flow';
 import { useAppContext } from '@/context/app-context';
 
 
@@ -106,7 +105,6 @@ export default function MyProfilePage() {
   const [editedUser, setEditedUser] = useState<MockUser | null>(null);
   const [newSkill, setNewSkill] = useState('');
   const [userPosts, setUserPosts] = useState<SwapPost[]>([]);
-  const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   
@@ -176,34 +174,6 @@ export default function MyProfilePage() {
         setEditedUser(prev => ({...prev!, skills: updatedSkills}));
     }
   }
-
-  const handleGenerateProfile = async () => {
-    if (!editedUser) return;
-    setIsGenerating(true);
-    try {
-      const result = await generateProfile({
-        name: editedUser.name,
-        skills: editedUser.skills?.map(s => s.name) || [],
-        needs: 'new opportunities to collaborate and swap skills.',
-      });
-      if (result.profileDescription && editedUser) {
-        setEditedUser(prev => ({ ...prev!, about: result.profileDescription }));
-        toast({
-            title: 'About Me Generated!',
-            description: 'The AI has written a new bio for you.'
-        });
-      }
-    } catch (error) {
-       toast({
-        variant: 'destructive',
-        title: 'Generation Failed',
-        description: 'Could not generate a profile description.',
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
 
   const handleLogout = async () => {
     try {
@@ -388,12 +358,6 @@ export default function MyProfilePage() {
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <h2 className="text-lg font-semibold font-headline">About Me</h2>
-                  {isEditing && (
-                    <Button variant="outline" size="sm" onClick={handleGenerateProfile} disabled={isGenerating}>
-                      <Sparkles className={cn("mr-2 h-4 w-4", isGenerating && "animate-spin")} />
-                      {isGenerating ? 'Generating...' : 'Generate with AI'}
-                    </Button>
-                  )}
                 </div>
                 {isEditing ? (
                     <Textarea 
